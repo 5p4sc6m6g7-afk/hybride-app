@@ -153,8 +153,8 @@ var S={};
 try{S=JSON.parse(localStorage.getItem('hybride')||'{}')}catch(e){S={}}
 if(!S.log)S.log={};if(!S.foot)S.foot={};if(!S.w)S.w={};if(!S.tab)S.tab='today';
 function save(){localStorage.setItem('hybride',JSON.stringify(S))}
-function G(k){return S.log[k]||{sets:{},w:{},food:{},supp:{},knee:-1,flag:false,valid:false,note:'',wake:{},mob:{},run:{}}}
-function D(k){if(!S.log[k])S.log[k]={sets:{},w:{},food:{},supp:{},knee:-1,flag:false,valid:false,note:'',wake:{},mob:{},run:{}};return S.log[k]}
+function G(k){return S.log[k]||{sets:{},w:{},food:{},supp:{},knee:-1,flag:false,valid:false,note:'',wake:{},mob:{},run:{},goals:0}}
+function D(k){if(!S.log[k])S.log[k]={sets:{},w:{},food:{},supp:{},knee:-1,flag:false,valid:false,note:'',wake:{},mob:{},run:{},goals:0};return S.log[k]}
 function done(k,id,L){
  if(L.valid)return true;
  if(SESS[id]){var t=0,c=0;SESS[id].e.forEach(function(x,i){if(x[1]){for(var j=0;j<x[1];j++){t++;if(L.sets[id+':'+i+':'+j])c++}}});return t>0&&c>=t}
@@ -196,6 +196,13 @@ function runCard(L){
  +'<input type="number" inputmode="numeric" placeholder="ressenti /10" data-a="runrpe" value="'+(r.rpe||'')+'">'
  +'</div><div class="d" style="margin-top:8px">Durée en minutes, distance si tu la connais, ressenti de 1 (très facile) à 10 (max). Ça alimente les courbes et le coach.</div></div>';
 }
+function footCard(L){
+ var m=monday(new Date()).getTime(),on=S.foot[m];
+ var tot=0;Object.keys(S.log).forEach(function(k){var g=S.log[k].goals;if(g)tot+=+g});
+ return '<div class="card"><h2>Foot du mardi</h2><div class="chk" data-a="foot">'+box(on)+'J’ai foot ce soir</div>'
+ +'<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><div style="flex:1" class="d">Buts marqués ce soir</div><input class="kg" style="width:70px;margin:0" type="number" inputmode="numeric" min="0" placeholder="0" data-a="goals" value="'+(L.goals||'')+'"></div>'
+ +'<div class="d" style="margin-top:8px">Total : <b>'+tot+'</b> but(s) depuis le début. Le foot remplace la séance qualité de la semaine : le mercredi reste en course facile.</div></div>';
+}
 function otherText(id,w){
  if(id==='rest')return '<div class="d">Marche tranquille 20-30 min + la routine de mobilité ci-dessous.</div>';
  if(id==='long'){var m=LONG[Math.min(Math.max(w,1),13)-1];return '<div class="big">'+(m||'—')+' min</div><div class="d">Aisance respiratoire, terrain souple. Dès 75 min : 60 g de glucides par heure et 500 ml d’eau.</div>'}
@@ -221,6 +228,7 @@ function vToday(){
  }else{
   h+='<div class="card"><h2>'+ID[id]+'</h2>'+otherText(id,w)+'</div>';
   if(id==='run'||id==='long'||id==='joker')h+=runCard(L);
+  if(id==='joker')h+=footCard(L);
  }
  if(id!=='rest')h+='<button class="btn'+(L.valid?' acc':'')+'" data-a="valid">'+(L.valid?'Séance validée ✓':'Valider la séance (règle des 15 min)')+'</button>';
  var nt=nutType(d),n=NUT[nt];
@@ -256,7 +264,8 @@ function vWeek(){
   rows+='<div class="row"><div>'+names[i]+(id==='long'?' · '+(lm?lm+' min':'LA COURSE'):'')+'<div class="d">'+ID[id]+'</div></div>'+st+'</div>';
  }
  h+='<div class="card"><h2>Semaine '+(w>0?w:'—')+' / 13</h2><div class="big">'+got+'/5</div><div class="d" style="margin-bottom:8px">séances garanties, plus le joker du mardi</div>'+rows+'</div>';
- h+='<div class="card"><h2>Le foot</h2><div class="chk" data-a="foot">'+box(S.foot[m.getTime()])+'J’ai foot ce mardi soir</div><div class="d" style="margin-top:8px">Si tu joues : le mercredi devient de la course facile, et le foot remplace la qualité de la semaine. Il ne remplace jamais la salle du jeudi.</div></div>';
+ var gt=0;Object.keys(S.log).forEach(function(k2){var g=S.log[k2].goals;if(g)gt+=+g});
+ h+='<div class="card"><h2>Le foot</h2><div class="chk" data-a="foot">'+box(S.foot[m.getTime()])+'J’ai foot ce mardi soir</div><div class="d" style="margin-top:8px">Si tu joues : le mercredi devient de la course facile, et le foot remplace la qualité de la semaine. Il ne remplace jamais la salle du jeudi.</div>'+(gt?'<div class="d" style="margin-top:6px">Buts depuis le début : <b>'+gt+'</b></div>':'')+'</div>';
  return h;
 }
 function vCourse(){
@@ -358,8 +367,8 @@ function vProg(){
  if(streak)h+='<div class="card"><h2>Série</h2><div class="big">'+streak+'</div><div class="d">semaine(s) d’affilée à 4 séances ou plus</div></div>';
  h+='<div class="card"><h2>Poids de la semaine</h2><input type="number" inputmode="decimal" step="0.1" placeholder="kg" data-a="w" value="'+(S.w[w]||'')+'"><div class="d" style="margin-top:8px">Une fois par semaine, à jeun. Deux baisses de suite : +150 kcal.</div></div>';
  var hist=keys.sort().reverse().slice(0,14);
- h+='<div class="card"><h2>Historique · 14 jours</h2>'+(hist.length?hist.map(function(k){var L=S.log[k],n=Object.keys(L.sets||{}).length;return '<div class="row"><div>'+k.split('-').reverse().join('/')+'<div class="d">'+n+' série(s)'+(L.valid?' · validée':'')+(L.run&&L.run.min?' · '+L.run.min+' min course':'')+'</div></div><div class="me">'+(L.knee>=0?L.knee+'/10':'—')+'</div></div>'}).join(''):'<div class="d">Rien encore.</div>')+'</div>';
- h+='<div class="card"><h2>Sauvegarde</h2><div class="d" style="margin-bottom:8px">Copie ce texte dans une note chaque dimanche : c’est ta seule protection contre un effacement du navigateur.</div><textarea id="ex" readonly rows="6" style="font-size:11px">'+JSON.stringify(S)+'</textarea></div>';
+ h+='<div class="card"><h2>Historique · 14 jours</h2>'+(hist.length?hist.map(function(k){var L=S.log[k],n=Object.keys(L.sets||{}).length;return '<div class="row"><div>'+k.split('-').reverse().join('/')+'<div class="d">'+n+' série(s)'+(L.valid?' · validée':'')+(L.run&&L.run.min?' · '+L.run.min+' min course':'')+(L.goals?' · '+L.goals+' but(s)':'')+'</div></div><div class="me">'+(L.knee>=0?L.knee+'/10':'—')+'</div></div>'}).join(''):'<div class="d">Rien encore.</div>')+'</div>';
+ h+='<div class="card"><h2>Sauvegarde</h2><div class="d" style="margin-bottom:8px">Copie le texte du haut dans une note chaque dimanche : c’est ta seule protection. Pour restaurer, colle-le en bas et appuie.</div><textarea id="ex" readonly rows="6" style="font-size:11px">'+JSON.stringify(S)+'</textarea><textarea id="imp" rows="3" placeholder="Coller une sauvegarde ici, puis Restaurer…" style="margin-top:8px"></textarea><button class="btn" data-a="restore">Restaurer depuis le texte collé</button></div>';
  return h;
 }
 function nav(){
@@ -387,6 +396,7 @@ document.addEventListener('click',function(e){
  else if(a==='valid')L.valid=!L.valid;
  else if(a==='flag')L.flag=!L.flag;
  else if(a==='foot'){var m=monday(d).getTime();S.foot[m]=!S.foot[m]}
+ else if(a==='restore'){var v2=document.getElementById('imp')?document.getElementById('imp').value:'';try{var o=JSON.parse(v2);if(o&&o.log){S=o;save();render();return}}catch(e2){}alert('Sauvegarde illisible : vérifie le texte collé.');return}
  else return;
  save();render();
 });
@@ -398,6 +408,7 @@ document.addEventListener('input',function(e){
  else if(a==='note'){D(k).note=t.value;save()}
  else if(a==='kg'){D(k).w[t.getAttribute('data-id')]=t.value;save()}
  else if(a==='w'){S.w[monday(new Date()).getTime()]=t.value;save()}
+ else if(a==='goals'){D(k).goals=t.value;save()}
  else if(a==='runmin'||a==='runkm'||a==='runrpe'){var L2=D(k);if(!L2.run)L2.run={};L2.run[a.slice(3)]=t.value;save()}
 });
 render();
