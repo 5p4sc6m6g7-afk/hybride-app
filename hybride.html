@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hybride">
+<meta name="theme-color" content="#0d1117">
+<title>Hybride 18 km</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#232b36;--txt:#e6edf3;--dim:#8b949e;--acc:#3fb950;--warn:#d29922;--red:#f85149}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 -apple-system,system-ui,sans-serif;padding-bottom:96px}
+header{padding:14px 16px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+h1{font-size:16px;margin:0;font-weight:600}
+.sub{font-size:12px;color:var(--dim);margin-top:3px}
+main{padding:14px 14px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.9px;color:var(--dim);margin:0 0 10px;font-weight:600}
+.ex{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);align-items:center}
+.ex:first-of-type{border-top:0}
+.eximg{width:46px;height:46px;flex:0 0 auto}
+.nm{font-size:15px}
+.tg{font-size:12px;color:var(--dim);margin-top:2px}
+.sets{display:flex;gap:6px;flex:0 0 auto;flex-wrap:wrap;max-width:120px;justify-content:flex-end}
+.set{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:#0d1117;color:var(--dim);font-size:13px}
+.set.on{background:var(--acc);border-color:var(--acc);color:#06210f;font-weight:700}
+.kg{width:58px;padding:8px 4px;font-size:13px;text-align:center;margin:0}
+.chk{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.chk:first-of-type{border-top:0}
+.box{width:24px;height:24px;border-radius:7px;border:1px solid var(--line);flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:14px}
+.box.on{background:var(--acc);border-color:var(--acc);color:#06210f}
+.big{font-size:28px;font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.row:first-of-type{border-top:0}
+.d{font-size:12px;color:var(--dim)}
+.pill{font-size:11px;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.pill.ok{background:rgba(63,185,80,.15);color:var(--acc);border-color:transparent}
+.pill.jok{background:rgba(210,153,34,.16);color:var(--warn);border-color:transparent}
+.pill.ko{background:rgba(248,81,73,.16);color:var(--red);border-color:transparent}
+nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border:0;color:var(--dim);padding:11px 0 13px;font-size:10px}
+nav button.on{color:var(--acc)}
+nav div{font-size:17px;line-height:1.2}
+.btn{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:15px;font-weight:600;margin-bottom:12px}
+.btn.acc{background:var(--acc);color:#06210f;border-color:var(--acc)}
+input,textarea{background:#0d1117;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:11px;font-size:15px;width:100%;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:7px 4px;border-top:1px solid var(--line);text-align:left}
+th{color:var(--dim);font-weight:500;font-size:11px;text-transform:uppercase}
+.me{color:var(--acc);font-weight:700}
+.slider{width:100%;margin:10px 0 4px}
+#tmr{display:none;position:fixed;bottom:calc(63px + env(safe-area-inset-bottom));left:0;right:0;background:#161b22;border-top:1px solid var(--line);padding:10px 14px;z-index:9;align-items:center;justify-content:space-between;gap:10px}
+#tmr .big{font-size:24px}
+.routine{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.routine:first-of-type{border-top:0}
+.routine .eximg{width:36px;height:36px}
+.routine .nm{font-size:14px}
+</style>
+</head>
+<body>
+<header><h1>Hybride · 18 km</h1><div class="sub" id="hd"></div></header>
+<main id="app"></main>
+<div id="tmr"></div>
+<nav id="nav"></nav>
+<script>
+var RACE=new Date(2027,2,20),W1=new Date(2026,11,21);
+var LONG=[40,45,50,40,55,65,75,60,80,90,100,70,0];
+var DAY=[0,'h1','joker','run','bas','h2','long','rest'];
+var ID={h1:'Salle · Haut 1',bas:'Salle · Bas',h2:'Salle · Haut 2',run:'Course',joker:'Mardi · joker',long:'Sortie longue',rest:'Repos + mobilité'};
+var NUT={normal:[2550,150,320,75],charge:[2850,150,390,75],longue:[3000,150,430,75]};
+var NT={normal:'Jour normal',charge:'Jour chargé',longue:'Sortie longue'};
+var FOOD=[['p1','Protéines 35-40 g · 1/4'],['p2','Protéines · 2/4'],['p3','Protéines · 3/4'],['p4','Protéines · 4/4'],['leg','Légumes 2/2'],['glu','Glucides autour de la séance'],['eau','2 L d’eau']];
+var SESS={
+ h1:{n:'Salle · Haut 1 — force et skills',d:'50 min · lundi',e:[
+  ['Handstand au mur (dès S4)',3,'40 s','',90,'hs',0],
+  ['L-sit (dès S4)',3,'10-15 s','',90,'lsit',0],
+  ['Tractions lestées ou strictes',4,'5','RIR 3',180,'pull',1],
+  ['Développé couché',4,'5-6','RIR 2-3',180,'push',1],
+  ['Rowing haltère',3,'8-10','RIR 2',120,'row',1],
+  ['Élévations latérales',2,'12-15','RIR 1',90,'raise',0],
+  ['Planche',2,'40 s','',60,'plank',0]]},
+ bas:{n:'Salle · Bas — genou protégé',d:'45 min · jeudi',e:[
+  ['Échauffement 5 min + mobilité hanches',0,'','',0,'cat',0],
+  ['Squat (gobelet en S1-S2)',3,'5-6','RIR 3',180,'squat',1],
+  ['Soulevé de terre roumain',3,'8','RIR 2',150,'hinge',1],
+  ['Step-up ou fente arrière',3,'8 / jambe','RIR 2',120,'lunge',0],
+  ['Leg curl',3,'10-12','RIR 1',90,'hinge',0],
+  ['Mollets debout',3,'12-15','RIR 1',75,'calf',0],
+  ['Planche latérale',2,'30 s / côté','',60,'plank',0]]},
+ h2:{n:'Salle · Haut 2 — poussée',d:'45 min · vendredi',e:[
+  ['Handstand au mur (dès S4)',3,'40 s','',90,'hs',0],
+  ['Développé militaire',4,'5-6','RIR 3',180,'ohp',1],
+  ['Tractions supination',3,'6-8','RIR 2',150,'pull',0],
+  ['Dips',3,'6-10','RIR 2',120,'push',0],
+  ['Curl barre EZ',2,'10-12','RIR 1',90,'curl',1],
+  ['Ab wheel',2,'8-10','RIR 1',90,'leg',0],
+  ['Face pulls',2,'15','',60,'face',0]]}
+};
+var WAKE=[
+ ['Respiration nasale 4 s / 6 s','60 s','bug'],
+ ['Chat / vache','8 allers','cat'],
+ ['Chien tête en bas','30 s','cat'],
+ ['Squat profond tenu','2 × 30 s','deep'],
+ ['Pont fessier','10 reps','bridge'],
+ ['Mollets et chevilles au mur','15 / côté','wall'],
+ ['Dead bug','8 / côté','bug']];
+var MOB=[
+ ['Squat profond tenu','2 × 45 s','deep'],
+ ['Fente basse + rotation du buste','45 s / côté','lunge'],
+ ['Mollets au mur, jambe tendue puis pliée','45 s','wall'],
+ ['90/90 des hanches','90 s','deep'],
+ ['Chien tête en bas vers cobra','6-8 allers','cobra'],
+ ['Poignets','60 s','raise']];
+var P={
+ pull:'<path d="M8 8h48"/><circle cx="32" cy="20" r="5"/><path d="M22 9l6 16M42 9l-6 16M32 25v14M32 39l-6 12M32 39l6 12"/>',
+ row:'<circle cx="16" cy="18" r="5"/><path d="M21 22l22 9M43 31l4 19M43 31l-8 17M28 27l10 13"/><path d="M34 44h22"/>',
+ push:'<circle cx="12" cy="34" r="5"/><path d="M18 36h26M28 36v11M44 36l8 8M6 50h52"/>',
+ ohp:'<circle cx="32" cy="14" r="5"/><path d="M10 6h44M32 19v17M32 36l-7 15M32 36l7 15M26 18l-8 -10M38 18l8 -10"/>',
+ squat:'<circle cx="32" cy="16" r="5"/><path d="M12 23h40M32 23v10M32 33l-13 4 3 16M32 33l13 4-3 16"/>',
+ hinge:'<circle cx="14" cy="24" r="5"/><path d="M19 28l24 12M43 40l3 14M43 40l-7 13M31 35l7 9"/>',
+ lunge:'<circle cx="30" cy="13" r="5"/><path d="M30 18v13M30 31l-11 3 1 15M30 31l14 12 3 9"/>',
+ curl:'<circle cx="32" cy="13" r="5"/><path d="M32 18v20M32 38l-7 14M32 38l7 14M32 23l-11 7 9 9"/>',
+ raise:'<circle cx="32" cy="13" r="5"/><path d="M32 18v20M32 38l-7 14M32 38l7 14M32 22h-17M32 22h17"/><circle cx="13" cy="22" r="3"/><circle cx="51" cy="22" r="3"/>',
+ plank:'<circle cx="11" cy="36" r="5"/><path d="M17 38h30M25 38v12M47 38l7 8M6 52h52"/>',
+ leg:'<path d="M8 8h48M22 9l5 17M42 9l-5 17"/><circle cx="32" cy="20" r="5"/><path d="M32 25v12M32 37v14"/>',
+ face:'<circle cx="24" cy="15" r="5"/><path d="M24 20v16M24 36l-7 15M24 36l7 15M58 16l-20 7M24 21l14 3"/>',
+ calf:'<circle cx="32" cy="11" r="5"/><path d="M32 16v22M32 38l-5 9M32 38l5 9M27 47l-7 5M37 47l7 5M8 54h48"/>',
+ band:'<circle cx="32" cy="13" r="5"/><path d="M32 18v17M32 35l-11 15M32 35l11 15"/><path d="M19 46q13 8 26 0"/>',
+ run:'<circle cx="25" cy="12" r="5"/><path d="M27 17l7 14M31 21l-9 3M31 21l11 -3M34 31l-11 11 4 11M34 31l7 13"/>',
+ hs:'<path d="M52 8v46M8 56h44"/><circle cx="38" cy="20" r="5"/><path d="M38 25v22M38 54v-7M38 32l11 6"/>',
+ lsit:'<path d="M14 30h12M38 30h12"/><circle cx="32" cy="11" r="5"/><path d="M32 16v9M32 21l-12 9M32 21l12 9M32 25h22"/>',
+ bridge:'<path d="M8 54h48"/><circle cx="12" cy="45" r="5"/><path d="M18 48q14 -20 28 -2M46 46l6 8M22 50v4"/>',
+ bug:'<circle cx="14" cy="42" r="5"/><path d="M20 45h20M40 45l7 -14M26 45l-5 -11"/>',
+ cat:'<circle cx="13" cy="28" r="5"/><path d="M19 31q13 -10 27 0M23 31v15M41 31v15"/>',
+ deep:'<circle cx="32" cy="18" r="5"/><path d="M32 23q-3 10 -11 14M32 23q3 10 11 14M21 37v14M43 37v14M32 30l-9 7M32 30l9 7"/>',
+ wall:'<path d="M52 8v48"/><circle cx="30" cy="15" r="5"/><path d="M30 20v14M30 34l-7 12M30 34l15 15M30 23l20 -3"/>',
+ cobra:'<path d="M8 54h48"/><circle cx="16" cy="32" r="5"/><path d="M22 37q12 -12 26 6M48 43l8 11"/>'
+};
+function pic(k){return '<svg class="eximg" viewBox="0 0 64 64" fill="none" stroke="#3fb950" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">'+(P[k]||P.run)+'</svg>'}
+function p2(n){return n<10?'0'+n:''+n}
+function kOf(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function parseK(k){var a=k.split('-');return new Date(+a[0],+a[1]-1,+a[2])}
+function monday(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+function weekNo(d){return Math.round((monday(d)-monday(W1))/6048e5)+1}
+function dow(d){return (d.getDay()+6)%7+1}
+var S={};
+try{S=JSON.parse(localStorage.getItem('hybride')||'{}')}catch(e){S={}}
+if(!S.log)S.log={};if(!S.foot)S.foot={};if(!S.w)S.w={};if(!S.tab)S.tab='today';
+function save(){localStorage.setItem('hybride',JSON.stringify(S))}
+function G(k){return S.log[k]||{sets:{},w:{},food:{},supp:{},knee:-1,flag:false,valid:false,note:'',wake:{},mob:{}}}
+function D(k){if(!S.log[k])S.log[k]={sets:{},w:{},food:{},supp:{},knee:-1,flag:false,valid:false,note:'',wake:{},mob:{}};return S.log[k]}
+function done(k,id,L){
+ if(L.valid)return true;
+ if(SESS[id]){var t=0,c=0;SESS[id].e.forEach(function(x,i){if(x[1]){for(var j=0;j<x[1];j++){t++;if(L.sets[id+':'+i+':'+j])c++}}});return t>0&&c>=t}
+ return false;
+}
+function nutType(d){var j=dow(d);return j===6?'longue':j===7?'normal':'charge'}
+function box(on){return '<div class="box'+(on?' on':'')+'">'+(on?'✓':'')+'</div>'}
+/* ---------- audio + timer ---------- */
+var AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume()}
+function beep(){if(!AC)return;try{var o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.value=880;g.gain.value=.25;o.start();setTimeout(function(){o.frequency.value=1318},160);setTimeout(function(){o.stop()},420)}catch(e){}}
+var TMR={end:0,iv:null};
+function startRest(sec,label){ac();clearInterval(TMR.iv);TMR.end=Date.now()+sec*1000;TMR.iv=setInterval(tick,500);var el=document.getElementById('tmr');el.dataset.label=label;el.style.display='flex';tick()}
+function tick(){var el=document.getElementById('tmr');if(!el)return;
+ var left=Math.max(0,Math.ceil((TMR.end-Date.now())/1000));
+ el.innerHTML='<div><div class="d">Repos · '+el.dataset.label+'</div><div class="big">'+Math.floor(left/60)+':'+p2(left%60)+'</div></div><button class="btn" style="width:auto;padding:10px 16px;margin:0" data-a="skip">Passer</button>';
+ if(left<=0){clearInterval(TMR.iv);beep();setTimeout(function(){el.style.display='none'},2500)}}
+function stopRest(){clearInterval(TMR.iv);document.getElementById('tmr').style.display='none'}
+/* ---------- vues ---------- */
+function exRow(id,x,i,L){
+ var sid=id+':'+i;
+ if(!x[1])return '<div class="ex">'+pic(x[5])+'<div style="flex:1"><div class="nm" style="color:#8b949e">'+x[0]+'</div><div class="tg">'+x[2]+'</div></div></div>';
+ var b='';
+ for(var q=0;q<x[1];q++){var k2=sid+':'+q;b+='<button class="set'+(L.sets[k2]?' on':'')+'" data-a="set" data-id="'+k2+'" data-r="'+x[4]+'" data-n="'+x[0]+'">'+(q+1)+'</button>'}
+ var wgt=x[6]?'<input class="kg" type="number" inputmode="decimal" placeholder="kg" data-a="kg" data-id="'+sid+'" value="'+(L.w[sid]||'')+'">':'';
+ return '<div class="ex">'+pic(x[5])+'<div style="flex:1"><div class="nm">'+x[0]+'</div><div class="tg">'+x[1]+' × '+x[2]+(x[3]?' · '+x[3]:'')+' · repos '+x[4]+' s</div></div>'+wgt+'<div class="sets">'+b+'</div></div>';
+}
+function routine(lst,store,L){
+ return lst.map(function(f,i){return '<div class="routine" data-a="'+store+'" data-id="'+store+':'+i+'">'+box(L[store][store+':'+i])+pic(f[2])+'<div style="flex:1"><div class="nm">'+f[0]+'</div><div class="tg">'+f[1]+'</div></div></div>'}).join('');
+}
+function otherText(id,w){
+ if(id==='rest')return '<div class="d">Marche tranquille 20-30 min + la routine de mobilité ci-dessous.</div>';
+ if(id==='long'){var m=LONG[Math.min(Math.max(w,1),13)-1];return '<div class="big">'+(m||'—')+' min</div><div class="d">Aisance respiratoire, terrain souple. Dès 75 min : 60 g de glucides par heure et 500 ml d’eau.</div>'}
+ if(id==='joker')return '<div class="d"><b>Foot ce soir ?</b> → 15 min de mobilité le midi, ou rien.<br><br><b>Pas de foot ?</b> → 30 min de course facile.</div>';
+ var t,ds;
+ if(w<=3){t='Course facile 30 min';ds='Terrain plat et souple. Si le genou parle, marche rapide 30 min à la place.'}
+ else if(w<=6){t='Course facile 35-40 min';ds='Aisance respiratoire, tu peux parler.'}
+ else if(w<=11){var q=(w-7)%3;t=['Côtes 6 × 45 s','Fractionné 5 × 3 min','Tempo 3 × 8 min'][q];ds='Échauffement 12 min, retour au calme 8 min. '+(q===0?'Montée dure et contrôlée, descente en marchant.':q===1?'Soutenu, parler devient impossible. 2 min de trot entre les blocs.':'Confortablement dur, phrases courtes. 3 min de trot entre les blocs.')}
+ else if(w===12){t='Course facile 30 min';ds='+ 4 lignes droites de 15 s. Semaine allégée.'}
+ else{t='2 × 20 min faciles';ds='Début de semaine, rien de dur à moins de 5 jours de la course.'}
+ return '<div class="big" style="font-size:20px">'+t+'</div><div class="d" style="margin-top:6px">'+ds+'</div>';
+}
+function vToday(){
+ var d=new Date(),k=kOf(d),L=D(k),w=weekNo(d),j=dow(d),id=DAY[j],h='';
+ if(w<1)h+='<div class="card"><h2>Avant le départ</h2><div class="d">Le plan démarre le lundi 21 décembre. D’ici là : 30 min de marche rapide, la routine du matin, et une séance de salle pour calibrer le squat et le couché.</div></div>';
+ h+='<div class="card"><h2>Réveil musculaire · 6 min</h2>'+routine(WAKE,'wake',L)+'</div>';
+ if(SESS[id]){
+  var s=SESS[id],tot=0,dn=0;
+  s.e.forEach(function(x,i){if(x[1]){for(var q=0;q<x[1];q++){tot++;if(L.sets[id+':'+i+':'+q])dn++}}});
+  h+='<div class="card"><h2>'+s.n+'</h2><div class="d" style="margin-bottom:10px">'+s.d+' · '+dn+'/'+tot+' séries</div>';
+  s.e.forEach(function(x,i){h+=exRow(id,x,i,L)});
+  h+='</div>';
+ }else{
+  h+='<div class="card"><h2>'+ID[id]+'</h2>'+otherText(id,w)+'</div>';
+ }
+ if(id!=='rest')h+='<button class="btn'+(L.valid?' acc':'')+'" data-a="valid">'+(L.valid?'Séance validée ✓':'Valider la séance (règle des 15 min)')+'</button>';
+ var nt=nutType(d),n=NUT[nt];
+ h+='<div class="card"><h2>Assiette · '+NT[nt]+'</h2>';
+ h+='<div class="row"><div>Calories</div><div class="me">'+n[0]+' kcal</div></div><div class="row"><div>Protéines</div><div>'+n[1]+' g</div></div><div class="row"><div>Glucides</div><div>'+n[2]+' g</div></div><div class="row"><div>Lipides</div><div>'+n[3]+' g</div></div>';
+ FOOD.forEach(function(f){h+='<div class="chk" data-a="food" data-id="'+f[0]+'">'+box(L.food[f[0]])+f[1]+'</div>'});
+ h+='</div>';
+ var sp=[['cre','Créatine 5 g',true],['vitd','Vitamine D3 1 000-2 000 UI',(d.getMonth()<=1||d.getMonth()>=9)],['caf','Caféine ~200 mg, 45 min avant',(j===3||j===6)]];
+ h+='<div class="card"><h2>Gélules du jour</h2>';
+ sp.forEach(function(f){if(f[2])h+='<div class="chk" data-a="supp" data-id="'+f[0]+'">'+box(L.supp[f[0]])+f[1]+'</div>'});
+ h+='</div>';
+ h+='<div class="card"><h2>Genou</h2><div class="d">Après la séance. 0-2 et rien demain matin : tu avances. 3-4 : tu refais la même semaine. Blocage ou gonflement : médecin.</div>';
+ h+='<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px"><span class="d">0 · rien</span><span class="big" id="kv">'+(L.knee<0?'—':L.knee)+'</span><span class="d">10 · stop</span></div>';
+ h+='<input class="slider" type="range" min="0" max="10" step="1" value="'+(L.knee<0?0:L.knee)+'" data-a="knee">';
+ h+='<div class="chk" data-a="flag">'+box(L.flag)+'Blocage ou gonflement</div>';
+ h+='<textarea rows="2" placeholder="Ressenti, sommeil…" data-a="note">'+(L.note||'')+'</textarea></div>';
+ h+='<div class="card"><h2>Mobilité du soir · 10 min</h2>'+routine(MOB,'mob',L)+'</div>';
+ return h;
+}
+function vWeek(){
+ var d=new Date(),m=monday(d),w=weekNo(d),h='',rows='',got=0;
+ var names=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+ for(var i=0;i<7;i++){
+  var dd=new Date(m);dd.setDate(m.getDate()+i);
+  var k=kOf(dd),id=DAY[dow(dd)],L=G(k),st='';
+  if(id==='joker')st='<span class="pill jok">Joker</span>';
+  else if(id==='rest')st='<span class="pill">Repos</span>';
+  else if(done(k,id,L))st='<span class="pill ok">Fait</span>';
+  else if(dd<new Date(d.getFullYear(),d.getMonth(),d.getDate()))st='<span class="pill">Manqué</span>';
+  else st='<span class="pill">À faire</span>';
+  if(id!=='joker'&&id!=='rest'&&done(k,id,L))got++;
+  rows+='<div class="row"><div>'+names[i]+(id==='long'?' · '+LONG[Math.min(Math.max(weekNo(dd),1),13)-1]+' min':'')+'<div class="d">'+ID[id]+'</div></div>'+st+'</div>';
+ }
+ h+='<div class="card"><h2>Semaine '+(w>0?w:'—')+' / 13</h2><div class="big">'+got+'/5</div><div class="d" style="margin-bottom:8px">séances garanties, plus le joker du mardi</div>'+rows+'</div>';
+ h+='<div class="card"><h2>Le foot</h2><div class="chk" data-a="foot">'+box(S.foot[m.getTime()])+'J’ai foot ce mardi soir</div><div class="d" style="margin-top:8px">Si tu joues : le mercredi devient de la course facile, et le foot remplace la qualité de la semaine. Il ne remplace jamais la salle du jeudi.</div></div>';
+ return h;
+}
+function vCourse(){
+ var d=new Date(),today=new Date(d.getFullYear(),d.getMonth(),d.getDate()),w=weekNo(d),h='';
+ var jr=Math.max(0,Math.round((RACE-today)/864e5));
+ h+='<div class="card"><h2>Trail · 18 km · 500 m D+</h2><div class="big" style="font-size:42px">J-'+jr+'</div><div class="d">samedi 20 mars 2027</div></div>';
+ h+='<div class="card"><h2>Les sorties longues</h2><table><tr><th>Sem.</th><th>Samedi</th><th>Durée</th></tr>';
+ for(var i=1;i<=13;i++){
+  var m=new Date(W1);m.setDate(m.getDate()+(i-1)*7+5);
+  h+='<tr'+(i===w?' class="me"':'')+'><td>'+i+'</td><td>'+m.getDate()+'/'+(m.getMonth()+1)+'</td><td>'+(i===13?'LA COURSE':LONG[i-1]+' min')+'</td></tr>';
+ }
+ h+='</table><div class="d" style="margin-top:10px">Semaines 4 et 8 allégées. Dernière sortie longue à J-7.</div></div>';
+ var hist=Object.keys(S.log).filter(function(k){var L=S.log[k];return L.knee>=0||L.flag}).sort().reverse().slice(0,12);
+ h+='<div class="card"><h2>Journal du genou</h2>'+(hist.length?hist.map(function(k){var L=S.log[k];return '<div class="row"><div>'+k.split('-').reverse().join('/')+(L.flag?' <span class="pill ko">blocage</span>':'')+'</div><div class="me">'+(L.knee>=0?L.knee+'/10':'—')+'</div></div>'}).join(''):'<div class="d">Rien noté pour l’instant.</div>')+'</div>';
+ h+='<div class="card"><h2>Points de passage</h2><div class="d">· <b>21 janvier, fin S5</b> : 30 min de course continue sans douleur, sinon marche-course assumée.<br>· <b>S9 à S11</b> : test des gels, de la ceinture et des chaussures.<br>· <b>J-7</b> : dernière sortie longue, 70 min, puis on coupe.</div></div>';
+ return h;
+}
+function checks(){
+ var out=[],now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
+ var last7=[];for(var i=0;i<7;i++){var k=kOf(new Date(t0-i*864e5));if(S.log[k])last7.push(k)}
+ var done7=last7.filter(function(k){var L=S.log[k];return L&&(L.valid||Object.keys(L.sets||{}).length)}).length;
+ out.push({t:'Continuité · 7 jours',s:done7>=5?'ok':done7>=3?'warn':'ko',m:done7+' séance(s) sur 7. Cible : 5 garanties + le joker du mardi.',r:'règle du programme'});
+ var kn=last7.map(function(k){return S.log[k].knee}).filter(function(v){return v>=0});
+ var fl=last7.some(function(k){return S.log[k].flag});
+ if(fl)out.push({t:'Genou',s:'ko',m:'Blocage ou gonflement noté cette semaine : arrêt de la course et des jambes chargées, avis médical avant de reprendre.',r:'règle du programme'});
+ else if(!kn.length)out.push({t:'Genou',s:'warn',m:'Aucune note depuis 7 jours. Note la douleur après chaque séance : c’est la donnée qui décide de la suite.',r:'règle 0-2/10'});
+ else{var avg=kn.reduce(function(a,b){return a+b},0)/kn.length;
+  out.push({t:'Genou',s:avg<=2?'ok':avg<=4?'warn':'ko',m:'Moyenne '+avg.toFixed(1)+'/10 sur '+kn.length+' note(s). '+(avg<=2?'0-2 : tu avances.':avg<=4?'3-4 : tu refais la même semaine.':'Au-dessus de 4 : arrêt et médecin.'),r:'règle 0-2/10'})}
+ var NAMES={'h1:3':'Développé couché','bas:2':'Squat','h2:2':'Développé militaire'};
+ var any=false;
+ Object.keys(NAMES).forEach(function(ek){
+  var hist=Object.keys(S.log).sort().map(function(k){var L=S.log[k];return (L.w&&L.w[ek])?[k,+L.w[ek]]:null}).filter(Boolean);
+  if(hist.length>=2){any=true;var a=hist[hist.length-2][1],b=hist[hist.length-1][1];
+   out.push({t:'Charge · '+NAMES[ek],s:b>a?'ok':b===a?'warn':'ko',m:b>a?'Progression : '+a+' → '+b+' kg. +2,5 kg quand toutes les séries sont au RIR.':b===a?'Même charge deux fois : vérifie le RIR, puis +2,5 kg, sinon -10 % et remonte.':'Charge en baisse : semaine allégée anticipée, sommeil en priorité.',r:'progression linéaire'})}
+ });
+ if(!any)out.push({t:'Charges',s:'warn',m:'Note tes kg à côté des exercices clés : sans ça, aucune progression n’est mesurable.',r:'progression linéaire'});
+ var pd=last7.filter(function(k){var L=S.log[k];return L&&L.food&&L.food.p1&&L.food.p2&&L.food.p3&&L.food.p4}).length;
+ out.push({t:'Protéines · 4 prises',s:pd>=5?'ok':pd>=3?'warn':'ko',m:pd+'/7 jours à 4 prises. Cible : 150 g par jour, soit 2,1 g par kg.',r:'Morton 2018'});
+ var lastBas=null,lastLong=null;
+ Object.keys(S.log).sort().forEach(function(k){var L=S.log[k];if(!L.valid)return;var g=parseK(k).getDay();if(g===4)lastBas=k;if(g===6)lastLong=k});
+ if(lastBas&&lastLong){var diff=Math.round(Math.abs(parseK(lastLong)-parseK(lastBas))/864e5);
+  out.push({t:'Espacement jambes / longue',s:diff>=2?'ok':'warn',m:diff+' jour(s) entre la dernière séance de jambes et la dernière sortie longue validées. Cible : 48 h minimum pour que la qualité de la longue ne soit pas dégradée.',r:'fatigue résiduelle · Frontiers 2025'})}
+ var mk=monday(now).getTime(),w=weekNo(now);
+ if(w>=7&&w<=11&&S.foot[mk]){var wed=G(kOf(new Date(mk+2*864e5)));
+  if(wed.valid)out.push({t:'Trois efforts durs',s:'warn',m:'Foot + qualité + sortie longue dans la même semaine. Le foot remplace la qualité : le mercredi doit rester facile.',r:'gestion de la charge'})}
+ var wks=Object.keys(S.w).map(Number).sort();
+ if(wks.length>=2){var a2=+S.w[wks[wks.length-2]],b2=+S.w[wks[wks.length-1]],dd=+(b2-a2).toFixed(1);
+  out.push({t:'Poids',s:Math.abs(dd)<=1?'ok':'warn',m:a2+' → '+b2+' kg ('+(dd>0?'+':'')+dd+'). Fourchette cible : 71,5 à 73,5 kg jusqu’au 20 mars.',r:'maintien, pas de sèche'})}
+ return out;
+}
+function vCoach(){
+ var c=checks(),ok=0,wr=0,ko=0;
+ c.forEach(function(x){if(x.s==='ok')ok++;else if(x.s==='warn')wr++;else ko++});
+ var h='<div class="card"><h2>Le coach vérifie</h2><div style="display:flex;gap:10px;margin-bottom:10px"><span class="pill ok">'+ok+' ok</span><span class="pill jok">'+wr+' vigilance</span><span class="pill ko">'+ko+' action</span></div>';
+ h+=c.map(function(x){return '<div class="row"><div><b>'+x.t+'</b><div class="d" style="margin-top:3px">'+x.m+'</div><div class="d" style="margin-top:3px;color:#5a6b7c">'+x.r+'</div></div><span class="pill '+x.s+'">'+(x.s==='ok'?'OK':x.s==='warn'?'VIGILANCE':'ACTION')+'</span></div>'}).join('');
+ h+='</div>';
+ h+='<div class="card"><h2>Ce que dit la recherche</h2><div class="d">· L’interférence force-endurance touche surtout le bas du corps, pas le haut (Wilson 2012).<br>· Chez les entraînés, l’endurance atténue les gains de force des jambes (Huiberts 2024) : d’où le plafond squat assumé jusqu’en avril.<br>· La fatigue résiduelle dégrade la séance suivante (Frontiers 2025) : d’où 48 h entre jambes lourdes et sortie longue.<br>· 80 % de la course en facile minimise l’interférence : d’où la polarisation du plan.<br>· La force améliore l’économie de course : garder le squat pendant le bloc trail est un investissement, pas une perte de temps.<br>· Protéines 1,6 à 2,2 g par kg (Morton 2018), créatine 3 à 5 g par jour (Kreider 2017).</div></div>';
+ return h;
+}
+function vProg(){
+ var keys=Object.keys(S.log),cnt=0;
+ keys.forEach(function(k){var L=S.log[k];if(L.valid||Object.keys(L.sets||{}).length)cnt++});
+ var w=monday(new Date()).getTime(),h='';
+ h+='<div class="card"><h2>Depuis le départ</h2><div class="row"><div>Séances enregistrées</div><div class="me">'+cnt+'</div></div><div class="row"><div>Jours notés</div><div>'+keys.length+'</div></div></div>';
+ h+='<div class="card"><h2>Poids de la semaine</h2><input type="number" inputmode="decimal" step="0.1" placeholder="kg" data-a="w" value="'+(S.w[w]||'')+'"><div class="d" style="margin-top:8px">Une fois par semaine, à jeun. Deux baisses de suite : +150 kcal.</div></div>';
+ var hist=keys.sort().reverse().slice(0,14);
+ h+='<div class="card"><h2>Historique · 14 jours</h2>'+(hist.length?hist.map(function(k){var L=S.log[k],n=Object.keys(L.sets||{}).length;return '<div class="row"><div>'+k.split('-').reverse().join('/')+'<div class="d">'+n+' série(s)'+(L.valid?' · validée':'')+'</div></div><div class="me">'+(L.knee>=0?L.knee+'/10':'—')+'</div></div>'}).join(''):'<div class="d">Rien encore.</div>')+'</div>';
+ h+='<div class="card"><h2>Sauvegarde</h2><div class="d" style="margin-bottom:8px">Copie ce texte dans une note chaque dimanche : c’est ta seule protection contre un effacement du navigateur.</div><textarea id="ex" readonly rows="6" style="font-size:11px">'+JSON.stringify(S)+'</textarea></div>';
+ return h;
+}
+function nav(){
+ var t=[['today','●','Jour'],['week','▦','Semaine'],['course','▲','Course'],['coach','◎','Coach'],['prog','◔','Progrès']];
+ document.getElementById('nav').innerHTML=t.map(function(x){return '<button class="'+(S.tab===x[0]?'on':'')+'" data-a="tab" data-v="'+x[0]+'"><div>'+x[1]+'</div>'+x[2]+'</button>'}).join('');
+}
+function render(){
+ var d=new Date(),w=weekNo(d);
+ var mn=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+ var jr=Math.max(0,Math.round((RACE-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5));
+ document.getElementById('hd').textContent='J-'+jr+' · '+(w>0&&w<=13?'semaine '+w+'/13':'avant le départ')+' · '+['','lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'][dow(d)]+' '+d.getDate()+' '+mn[d.getMonth()];
+ document.getElementById('app').innerHTML=S.tab==='week'?vWeek():S.tab==='course'?vCourse():S.tab==='coach'?vCoach():S.tab==='prog'?vProg():vToday();
+ nav();
+}
+document.addEventListener('click',function(e){
+ var t=e.target.closest('[data-a]');if(!t)return;
+ var a=t.getAttribute('data-a'),d=new Date(),k=kOf(d),L=D(k);
+ if(a==='tab'){S.tab=t.getAttribute('data-v')}
+ else if(a==='skip'){stopRest();return}
+ else if(a==='set'){var id=t.getAttribute('data-id');L.sets[id]=!L.sets[id];if(L.sets[id])startRest(+t.getAttribute('data-r'),t.getAttribute('data-n'))}
+ else if(a==='food'){var f=t.getAttribute('data-id');L.food[f]=!L.food[f]}
+ else if(a==='supp'){var s=t.getAttribute('data-id');L.supp[s]=!L.supp[s]}
+ else if(a==='wake'){var wk=t.getAttribute('data-id');L.wake[wk]=!L.wake[wk]}
+ else if(a==='mob'){var mb=t.getAttribute('data-id');L.mob[mb]=!L.mob[mb]}
+ else if(a==='valid')L.valid=!L.valid;
+ else if(a==='flag')L.flag=!L.flag;
+ else if(a==='foot'){var m=monday(d).getTime();S.foot[m]=!S.foot[m]}
+ else return;
+ save();render();
+});
+document.addEventListener('input',function(e){
+ var t=e.target;if(!t.getAttribute)return;
+ var a=t.getAttribute('data-a');if(!a)return;
+ var k=kOf(new Date());
+ if(a==='knee'){var L=D(k);L.knee=+t.value;var v=document.getElementById('kv');if(v)v.textContent=t.value;save()}
+ else if(a==='note'){D(k).note=t.value;save()}
+ else if(a==='kg'){D(k).w[t.getAttribute('data-id')]=t.value;save()}
+ else if(a==='w'){S.w[monday(new Date()).getTime()]=t.value;save()}
+});
+render();
+</script>
+</body>
+</html>
