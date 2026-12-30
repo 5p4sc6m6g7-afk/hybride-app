@@ -49,6 +49,7 @@ nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:re
 nav button{background:none;border:0;color:#B9B2A7;padding:10px 0 12px;font-size:10px;font-weight:600}
 nav button.on{color:var(--acc)}
 nav div{font-size:18px;line-height:1.2}
+a[href*="netlify"]{bottom:calc(80px + env(safe-area-inset-bottom))!important}
 .btn{width:100%;padding:15px;border-radius:999px;border:0;background:var(--ink);color:#fff;font-size:15px;font-weight:700;margin-bottom:14px}
 .btn.acc{background:var(--acc)}
 input,textarea,select{background:#FCFAF7;border:1.5px solid #DDD6CB;color:var(--ink);border-radius:12px;padding:12px;font-size:15px;width:100%;margin-top:4px}
@@ -66,8 +67,8 @@ th{color:var(--dim);font-weight:600;font-size:11px;text-transform:uppercase;lett
 .routine .tile{width:42px;height:42px;border-radius:11px}
 .routine .eximg{width:34px;height:34px}
 .routine .nm{font-size:14px}
-.tri{display:flex;gap:8px;margin-top:4px}
-.tri input{flex:1;min-width:0}
+.tri{display:flex;gap:6px;margin-top:4px}
+.tri input{flex:1;min-width:0;padding:11px 6px;font-size:14px}
 </style>
 </head>
 <body>
@@ -220,8 +221,9 @@ function runCard(L){
  return '<div class="card"><h2>Ce que j’ai couru</h2><div class="tri">'
  +'<input type="number" inputmode="numeric" placeholder="min" data-a="runmin" value="'+(r.min||'')+'">'
  +'<input type="number" inputmode="decimal" placeholder="km" data-a="runkm" value="'+(r.km||'')+'">'
+ +'<input type="number" inputmode="decimal" placeholder="min/km" data-a="runpace" value="'+(r.pace||'')+'">'
  +'<input type="number" inputmode="numeric" placeholder="ressenti /10" data-a="runrpe" value="'+(r.rpe||'')+'">'
- +'</div><div class="d" style="margin-top:8px">Durée en minutes, distance si tu la connais, ressenti de 1 (très facile) à 10 (max). Ça alimente les courbes et le coach.</div></div>';
+ +'</div><div class="d" style="margin-top:8px">Durée en minutes, distance, allure en min/km (si tu ne la connais pas, laisse vide : elle se calcule avec les minutes et les km), ressenti de 1 à 10.</div></div>';
 }
 function footCard(L){
  var m=monday(new Date()).getTime(),on=S.foot[m];
@@ -309,7 +311,7 @@ function vCourse(){
  }
  h+='</table><div class="d" style="margin-top:10px">Semaines 4 et 8 allégées. Dernière sortie longue à J-7.</div></div>';
  var runs=Object.keys(S.log).filter(function(k){return S.log[k].run&&S.log[k].run.min}).sort().reverse().slice(0,8);
- if(runs.length)h+='<div class="card"><h2>Dernières courses</h2>'+runs.map(function(k2){var r=S.log[k2].run;return '<div class="row"><div>'+k2.split('-').reverse().join('/')+'<div class="d">'+(r.km?r.km+' km · ':'')+'ressenti '+(r.rpe||'?')+'/10</div></div><div class="me">'+r.min+' min</div></div>'}).join('')+'</div>';
+ if(runs.length)h+='<div class="card"><h2>Dernières courses</h2>'+runs.map(function(k2){var r=S.log[k2].run;return '<div class="row"><div>'+k2.split('-').reverse().join('/')+'<div class="d">'+(r.km?r.km+' km · ':'')+(r.pace?r.pace+' min/km · ':'')+'ressenti '+(r.rpe||'?')+'/10</div></div><div class="me">'+r.min+' min</div></div>'}).join('')+'</div>';
  var hist=Object.keys(S.log).filter(function(k){var L=S.log[k];return L.knee>=0||L.flag}).sort().reverse().slice(0,12);
  h+='<div class="card"><h2>Journal du genou</h2>'+(hist.length?hist.map(function(k){var L=S.log[k];return '<div class="row"><div>'+k.split('-').reverse().join('/')+(L.flag?' <span class="pill ko">blocage</span>':'')+'</div><div class="me">'+(L.knee>=0?L.knee+'/10':'—')+'</div></div>'}).join(''):'<div class="d">Rien noté pour l’instant.</div>')+'</div>';
  h+='<div class="card"><h2>Points de passage</h2><div class="d">· <b>21 janvier, fin S5</b> : 30 min de course continue sans douleur, sinon marche-course assumée.<br>· <b>S9 à S11</b> : test des gels, de la ceinture et des chaussures.<br>· <b>J-7</b> : dernière sortie longue, 70 min, puis on coupe.</div></div>';
@@ -386,13 +388,28 @@ function vProg(){
  keys.forEach(function(k){var L=S.log[k];if(L.valid||Object.keys(L.sets||{}).length)cnt++});
  var w=monday(new Date()).getTime(),h='';
  h+='<div class="card"><h2>Depuis le départ</h2><div class="row"><div>Séances enregistrées</div><div class="me">'+cnt+'</div></div><div class="row"><div>Jours notés</div><div>'+keys.length+'</div></div></div>';
- var wkeys=Object.keys(S.w).map(Number).sort();
- if(wkeys.length>=2)h+='<div class="card"><h2>Poids</h2>'+spark(wkeys.map(function(x){return +S.w[x]}),wkeys.map(function(x){var d3=new Date(x);return d3.getDate()+'/'+(d3.getMonth()+1)}))+'</div>';
- var kk=Object.keys(S.log).filter(function(k){return S.log[k].knee>=0}).sort().slice(-14);
- if(kk.length>=2)h+='<div class="card"><h2>Genou · 14 dernières notes</h2>'+spark(kk.map(function(k){return S.log[k].knee}),kk.map(function(k){var a=k.split('-');return a[2]+'/'+a[1]}))+'</div>';
- var wkv={};Object.keys(S.log).forEach(function(k){var L=S.log[k];if(L.run&&L.run.min){var w2=weekNo(parseK(k));wkv[w2]=(wkv[w2]||0)+ +L.run.min}});
+ var EXN={};
+ Object.keys(SESS).forEach(function(id){SESS[id].e.forEach(function(x,i){if(x[6])EXN[id+':'+i]=x[0]})});
+ Object.keys(EXN).forEach(function(ek){
+  var ser=Object.keys(S.log).sort().map(function(k){var v=S.log[k].w&&S.log[k].w[ek];return v?[k,+v]:null}).filter(Boolean);
+  if(ser.length>=2){
+   var vals=ser.map(function(p){return p[1]}),labs=ser.map(function(p){var a=p[0].split('-');return a[2]+'/'+a[1]});
+   var d=+(vals[vals.length-1]-vals[0]).toFixed(1);
+   h+='<div class="card"><h2>'+EXN[ek]+' · kg</h2>'+spark(vals,labs)+'<div class="d" style="margin-top:6px">'+vals[0]+' → '+vals[vals.length-1]+' kg ('+(d>0?'+':'')+d+' depuis le début)</div></div>';
+  }
+ });
+ var pv=Object.keys(S.log).sort().map(function(k){var r=S.log[k].run;if(!r)return null;var p=r.pace?+r.pace:(r.min&&r.km?+r.min/+r.km:null);return p?[k,p]:null}).filter(Boolean);
+ if(pv.length>=2)h+='<div class="card"><h2>Allure · min/km</h2>'+spark(pv.map(function(p){return p[1]}),pv.map(function(p){var a=p[0].split('-');return a[2]+'/'+a[1]}))+'<div class="d" style="margin-top:6px">Plus c’est bas, plus c’est rapide. Dernière : '+pv[pv.length-1][1].toFixed(1)+' min/km.</div></div>';
+ var wkv={},wkm={};
+ Object.keys(S.log).forEach(function(k){var L=S.log[k];if(L.run&&L.run.min){var w2=weekNo(parseK(k));wkv[w2]=(wkv[w2]||0)+ +L.run.min;if(L.run.km)wkm[w2]=(wkm[w2]||0)+ +L.run.km}});
  var warr=Object.keys(wkv).map(Number).sort().slice(-8);
  if(warr.length>=2)h+='<div class="card"><h2>Minutes de course par semaine</h2>'+spark(warr.map(function(x){return wkv[x]}),warr.map(function(x){return 'S'+x}))+'</div>';
+ var karr=Object.keys(wkm).map(Number).sort().slice(-8);
+ if(karr.length>=2)h+='<div class="card"><h2>Kilomètres par semaine</h2>'+spark(karr.map(function(x){return wkm[x]}),karr.map(function(x){return 'S'+x}))+'</div>';
+ var wkeys=Object.keys(S.w).map(Number).sort();
+ if(wkeys.length>=2)h+='<div class="card"><h2>Poids de corps</h2>'+spark(wkeys.map(function(x){return +S.w[x]}),wkeys.map(function(x){var d3=new Date(x);return d3.getDate()+'/'+(d3.getMonth()+1)}))+'<div class="d" style="margin-top:6px">Fourchette cible : 71,5 à 73,5 kg jusqu’au 20 mars.</div></div>';
+ var kk=Object.keys(S.log).filter(function(k){return S.log[k].knee>=0}).sort().slice(-14);
+ if(kk.length>=2)h+='<div class="card"><h2>Genou · 14 dernières notes</h2>'+spark(kk.map(function(k){return S.log[k].knee}),kk.map(function(k){var a=k.split('-');return a[2]+'/'+a[1]}))+'</div>';
  var streak=0;for(var q=1;q<=13;q++){var st=weekStats(q);if(st.sess>=4)streak++;else break}
  if(streak)h+='<div class="card"><h2>Série</h2><div class="big">'+streak+'</div><div class="d">semaine(s) d’affilée à 4 séances ou plus</div></div>';
  h+='<div class="card"><h2>Poids de la semaine</h2><input type="number" inputmode="decimal" step="0.1" placeholder="kg" data-a="w" value="'+(S.w[w]||'')+'"><div class="d" style="margin-top:8px">Une fois par semaine, à jeun. Deux baisses de suite : +150 kcal.</div></div>';
@@ -402,7 +419,7 @@ function vProg(){
  return h;
 }
 function nav(){
- var t=[['today','●','Jour'],['week','▦','Semaine'],['course','▲','Course'],['coach','◎','Coach'],['prog','◔','Progrès']];
+ var t=[['today','●','Jour'],['week','▦','Semaine'],['course','▲','Course'],['coach','◎','Coach'],['prog','◔','Perf']];
  document.getElementById('nav').innerHTML=t.map(function(x){return '<button class="'+(S.tab===x[0]?'on':'')+'" data-a="tab" data-v="'+x[0]+'"><div>'+x[1]+'</div>'+x[2]+'</button>'}).join('');
 }
 function render(){
@@ -442,7 +459,7 @@ var hdl=function(e){
  else if(a==='w'){S.w[monday(new Date()).getTime()]=t.value;save()}
  else if(a==='goals'){D(k).goals=t.value;save()}
  else if(a==='override'){var L3=D(k);if(t.value){L3.override=t.value}else{delete L3.override}save();render();return}
- else if(a==='runmin'||a==='runkm'||a==='runrpe'){var L2=D(k);if(!L2.run)L2.run={};L2.run[a.slice(3)]=t.value;save()}
+ else if(a==='runmin'||a==='runkm'||a==='runrpe'||a==='runpace'){var L2=D(k);if(!L2.run)L2.run={};L2.run[a.slice(3)]=t.value;save()}
 };
 document.addEventListener('input',hdl);
 document.addEventListener('change',hdl);
