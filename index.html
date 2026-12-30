@@ -239,14 +239,14 @@ function runCard(L){
 function footCard(L){
  var m=monday(new Date()).getTime(),on=S.foot[m];
  var tot=0;Object.keys(S.log).forEach(function(k){var g=S.log[k].goals;if(g)tot+=+g});
- return '<div class="card"><h2>Foot du mardi</h2><div class="chk" data-a="foot">'+box(on)+'J’ai foot ce soir</div>'
- +'<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><div style="flex:1" class="d">Buts marqués ce soir</div><input class="kg" style="width:70px;margin:0" type="number" inputmode="numeric" min="0" placeholder="0" data-a="goals" value="'+(L.goals||'')+'"></div>'
+ return '<div class="card"><h2>Foot du mardi</h2><div class="chk" data-a="foot">'+box(on)+'J’ai foot ce midi</div>'
+ +'<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><div style="flex:1" class="d">Buts marqués aujourd’hui</div><input class="kg" style="width:70px;margin:0" type="number" inputmode="numeric" min="0" placeholder="0" data-a="goals" value="'+(L.goals||'')+'"></div>'
  +'<div class="d" style="margin-top:8px">Total : <b>'+tot+'</b> but(s) depuis le début. Le foot remplace la séance qualité de la semaine : le mercredi reste en course facile.</div></div>';
 }
 function otherText(id,w){
  if(id==='rest')return '<div class="d">Marche tranquille 20-30 min + la routine de mobilité ci-dessous.</div>';
  if(id==='long'){var m=LONG[Math.min(Math.max(w,1),13)-1];return '<div class="big">'+(m||'—')+' min</div><div class="d">Aisance respiratoire, terrain souple. Dès 75 min : 60 g de glucides par heure et 500 ml d’eau.</div>'}
- if(id==='joker')return '<div class="d"><b>Foot ce soir ?</b> → 15 min de mobilité le midi, ou rien.<br><br><b>Pas de foot ?</b> → 30 min de course facile.</div>';
+ if(id==='joker')return '<div class="d"><b>Foot ce midi ?</b> → la routine du matin suffit, rien de plus.<br><br><b>Pas de foot ?</b> → 30 min de course facile.</div>';
  var t,ds;
  if(w<=3){t='Course facile 30 min';ds='Terrain plat et souple. Si le genou parle, marche rapide 30 min à la place.'}
  else if(w<=6){t='Course facile 35-40 min';ds='Aisance respiratoire, tu peux parler.'}
@@ -339,7 +339,7 @@ function vCal(){
   var cls='cell';
   var isPast=d<new Date(now.getFullYear(),now.getMonth(),now.getDate());
   var isToday=k===kOf(now);
-  if(done(k,eid,L))cls+=' done';
+  if(done(k,eid,L)||(eid==='joker'&&L.goals))cls+=' done';
   else if(eid==='rest'||eid==='joker')cls+=' rest';
   else if(isPast)cls+=' miss';
   if(isToday)cls+=' today';
@@ -349,7 +349,7 @@ function vCal(){
  h+='</div><div class="d" style="margin-top:10px">Orange : fait · rouge : manqué · gris : repos ou joker · contour orange : aujourd’hui. Touche un jour pour le détail.</div></div>';
  if(S.calSel)h+=dayDetail(S.calSel);
  var gt=0;Object.keys(S.log).forEach(function(k3){var g=S.log[k3].goals;if(g)gt+=+g});
- h+='<div class="card"><h2>Le foot</h2><div class="chk" data-a="foot">'+box(S.foot[m0.getTime()])+'J’ai foot ce mardi soir</div><div class="d" style="margin-top:8px">Si tu joues : le mercredi devient de la course facile, et le foot remplace la qualité de la semaine. Il ne remplace jamais la salle du jeudi.</div>'+(gt?'<div class="d" style="margin-top:6px">Buts depuis le début : <b>'+gt+'</b></div>':'')+'</div>';
+ h+='<div class="card"><h2>Le foot</h2><div class="chk" data-a="foot">'+box(S.foot[m0.getTime()])+'J’ai foot ce mardi midi</div><div class="d" style="margin-top:8px">Si tu joues : le mercredi devient de la course facile, et le foot remplace la qualité de la semaine. Il ne remplace jamais la salle du jeudi.</div>'+(gt?'<div class="d" style="margin-top:6px">Buts depuis le début : <b>'+gt+'</b></div>':'')+'</div>';
  return h;
 }
 function vCourse(){
