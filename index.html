@@ -90,25 +90,37 @@ var SESS={
   ['Tractions lestées ou strictes',4,'5','RIR 3',180,'pull',1],
   ['Développé couché',4,'5-6','RIR 2-3',180,'push',1],
   ['Rowing haltère',3,'8-10','RIR 2',120,'row',1],
-  ['Élévations latérales',2,'12-15','RIR 1',90,'raise',0],
-  ['Planche',2,'40 s','',60,'plank',0]]},
+  ['Élévations latérales',2,'12-15','RIR 1',90,'raise',0]]},
  bas:{n:'Salle · Bas — genou protégé',d:'45 min · jeudi',e:[
   ['Échauffement 5 min + mobilité hanches',0,'','',0,'cat',0],
   ['Squat (gobelet en S1-S2)',3,'5-6','RIR 3',180,'squat',1],
   ['Soulevé de terre roumain',3,'8','RIR 2',150,'hinge',1],
   ['Step-up ou fente arrière',3,'8 / jambe','RIR 2',120,'lunge',0],
   ['Leg curl',3,'10-12','RIR 1',90,'hinge',0],
-  ['Mollets debout',3,'12-15','RIR 1',75,'calf',0],
-  ['Planche latérale',2,'30 s / côté','',60,'plank',0]]},
+  ['Mollets debout',3,'12-15','RIR 1',75,'calf',0]]},
  h2:{n:'Salle · Haut 2 — poussée',d:'45 min · vendredi',e:[
   ['Handstand au mur (dès S4)',3,'40 s','',90,'hs',0],
   ['Développé militaire',4,'5-6','RIR 3',180,'ohp',1],
   ['Tractions supination',3,'6-8','RIR 2',150,'pull',0],
   ['Dips',3,'6-10','RIR 2',120,'push',0],
   ['Curl barre EZ',2,'10-12','RIR 1',90,'curl',1],
-  ['Ab wheel',2,'8-10','RIR 1',90,'leg',0],
   ['Face pulls',2,'15','',60,'face',0]]}
 };
+var ABS={
+ h1:[
+  [['Planche','3','40 s','',45,'plank',0],['Relevés de jambes au sol','3','10','',60,'leg',0]],
+  [['Planche','3','60 s','',45,'plank',0],['Relevés de jambes suspendus','3','8','',60,'leg',0]],
+  [['Ab wheel','3','8','',60,'wheel',0],['Relevés suspendus','3','10','',60,'leg',0]]],
+ bas:[
+  [['Planche latérale','3','30 s / côté','',45,'plank',0],['Pallof press élastique','3','10 / côté','',45,'pallof',0]],
+  [['Planche latérale','3','45 s / côté','',45,'plank',0],['Pallof debout','3','12 / côté','',45,'pallof',0]],
+  [['Planche latérale','3','60 s / côté','',45,'plank',0],['Pallof debout','3','12 / côté','',45,'pallof',0]]],
+ h2:[
+  [['Hollow hold','3','20 s','',45,'hollow',0],['Dead bug','3','10 / côté','',45,'bug',0]],
+  [['Hollow hold','3','30 s','',45,'hollow',0],['Ab wheel','3','6','',60,'wheel',0]],
+  [['Hollow hold','3','40 s','',45,'hollow',0],['Ab wheel','3','10','',60,'wheel',0]]]
+};
+function absFor(id,w){var ph=w<=4?0:w<=9?1:2;return ABS[id]?ABS[id][ph]:null}
 var WAKE=[
  ['Respiration nasale 4 s / 6 s','60 s','bug'],
  ['Chat / vache','8 allers','cat'],
@@ -147,7 +159,10 @@ var P={
  cat:'<circle cx="12" cy="26" r="5" fill="#1D1A16"/><path d="M18 30q14 -11 28 0" stroke="#1D1A16" stroke-width="7"/><path d="M22 31v17M42 31v17" stroke="#1D1A16" stroke-width="6"/><path d="M8 52h48" stroke="#E8590C" stroke-width="3"/>',
  deep:'<circle cx="32" cy="16" r="5" fill="#1D1A16"/><path d="M32 21q-3 10 -10 14" stroke="#1D1A16" stroke-width="7"/><path d="M22 35h22" stroke="#1D1A16" stroke-width="7"/><path d="M23 35l-1 17M43 35l-1 17" stroke="#1D1A16" stroke-width="6"/><path d="M30 29l-8 6M36 29l8 6" stroke="#1D1A16" stroke-width="5"/>',
  wall:'<path d="M52 8v46" stroke="#E8590C" stroke-width="4"/><circle cx="28" cy="14" r="5" fill="#1D1A16"/><path d="M28 19v13" stroke="#1D1A16" stroke-width="7"/><path d="M28 32l-6 5 2 15" stroke="#1D1A16" stroke-width="6"/><path d="M28 32l16 14 5 4" stroke="#1D1A16" stroke-width="6"/><path d="M28 22l17 -2" stroke="#1D1A16" stroke-width="5.5"/>',
- cobra:'<path d="M8 54h48" stroke="#E8590C" stroke-width="3"/><circle cx="14" cy="31" r="5" fill="#1D1A16"/><path d="M20 36q13 -13 27 7" stroke="#1D1A16" stroke-width="7"/><path d="M47 43l9 9" stroke="#1D1A16" stroke-width="6"/><path d="M25 39l-3 13" stroke="#1D1A16" stroke-width="5.5"/>'
+ cobra:'<path d="M8 54h48" stroke="#E8590C" stroke-width="3"/><circle cx="14" cy="31" r="5" fill="#1D1A16"/><path d="M20 36q13 -13 27 7" stroke="#1D1A16" stroke-width="7"/><path d="M47 43l9 9" stroke="#1D1A16" stroke-width="6"/><path d="M25 39l-3 13" stroke="#1D1A16" stroke-width="5.5"/>',
+ wheel:'<path d="M6 54h52" stroke="#E8590C" stroke-width="3"/><circle cx="18" cy="18" r="5" fill="#1D1A16"/><path d="M22 23l14 17" stroke="#1D1A16" stroke-width="7"/><path d="M36 40l-7 12M29 52h-11" stroke="#1D1A16" stroke-width="6"/><path d="M28 27l18 17" stroke="#1D1A16" stroke-width="5.5"/><circle cx="50" cy="48" r="6.5" fill="#E8590C"/><circle cx="50" cy="48" r="2" fill="#1D1A16"/>',
+ pallof:'<path d="M58 20v26" stroke="#E8590C" stroke-width="4"/><path d="M58 30l-19 1" stroke="#E8590C" stroke-width="3"/><circle cx="24" cy="14" r="5" fill="#1D1A16"/><path d="M24 19v15" stroke="#1D1A16" stroke-width="7"/><path d="M24 34l-5 18M24 34l5 18" stroke="#1D1A16" stroke-width="6"/><path d="M24 25l11 5" stroke="#1D1A16" stroke-width="5.5"/><circle cx="38" cy="31" r="3" fill="#E8590C"/>',
+ hollow:'<path d="M6 54h52" stroke="#E8590C" stroke-width="3"/><circle cx="12" cy="42" r="5" fill="#1D1A16"/><path d="M18 45q14 3 26 -4" stroke="#1D1A16" stroke-width="7"/><path d="M44 41l12 -12" stroke="#1D1A16" stroke-width="6"/><path d="M20 44l-8 -12" stroke="#1D1A16" stroke-width="5.5"/>'
 };
 function pic(k){return '<span class="tile"><svg class="eximg" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round">'+(P[k]||P.run)+'</svg></span>'}
 function p2(n){return n<10?'0'+n:''+n}
@@ -165,7 +180,11 @@ function G(k){return S.log[k]||{sets:{},w:{},food:{},supp:{},knee:-1,flag:false,
 function D(k){if(!S.log[k])S.log[k]={sets:{},w:{},food:{},supp:{},knee:-1,flag:false,valid:false,note:'',wake:{},mob:{},run:{},goals:0};return S.log[k]}
 function done(k,id,L){
  if(L.valid)return true;
- if(SESS[id]){var t=0,c=0;SESS[id].e.forEach(function(x,i){if(x[1]){for(var j=0;j<x[1];j++){t++;if(L.sets[id+':'+i+':'+j])c++}}});return t>0&&c>=t}
+ if(SESS[id]){
+  var ab=absFor(id,weekNo(parseK(k))),t=0,c=0;
+  SESS[id].e.forEach(function(x,i){if(x[1]){for(var j=0;j<x[1];j++){t++;if(L.sets[id+':'+i+':'+j])c++}}});
+  if(ab)ab.forEach(function(x,i){if(x[1]){for(var j=0;j<x[1];j++){t++;if(L.sets['ab:'+id+':'+i+':'+j])c++}}});
+  return t>0&&c>=t}
  return false;
 }
 function nutType(d){var id=effId(d);return id==='long'?'longue':id==='rest'?'normal':'charge'}
@@ -183,8 +202,8 @@ function tick(){var el=document.getElementById('tmr');if(!el)return;
 function stopRest(){clearInterval(TMR.iv);document.getElementById('tmr').style.display='none'}
 /* ---------- vues ---------- */
 function histOf(sid){var out=[];Object.keys(S.log).sort().forEach(function(k){var L=S.log[k];if(L.w&&L.w[sid])out.push(L.w[sid])});return out.slice(-4)}
-function exRow(id,x,i,L){
- var sid=id+':'+i;
+function exRow(id,x,i,L,pfx){
+ var sid=(pfx||id)+':'+i;
  if(!x[1])return '<div class="ex">'+pic(x[5])+'<div style="flex:1"><div class="nm" style="color:#8A837B">'+x[0]+'</div><div class="tg">'+x[2]+'</div></div></div>';
  var b='';
  for(var q=0;q<x[1];q++){var k2=sid+':'+q;b+='<button class="set'+(L.sets[k2]?' on':'')+'" data-a="set" data-id="'+k2+'" data-r="'+x[4]+'" data-n="'+x[0]+'">'+(q+1)+'</button>'}
@@ -229,10 +248,12 @@ function vToday(){
  h+='<div class="card"><h2>Réveil musculaire · 6 min</h2>'+routine(WAKE,'wake',L)+'</div>';
  h+='<div class="card"><h2>Séance du jour</h2><div class="d" style="margin-bottom:8px">Programme : '+ID[plan]+'. Si tu dois échanger, choisis ici : l’assiette, le timer et le coach suivent.</div><select data-a="override"><option value="">Suivre le programme · '+ID[plan]+'</option>'+['h1','bas','h2','run','long','joker','rest'].map(function(x){return '<option value="'+x+'"'+(L.override===x?' selected':'')+'>'+ID[x]+'</option>'}).join('')+'</select></div>';
  if(SESS[id]){
-  var s=SESS[id],tot=0,dn=0;
+  var s=SESS[id],ab=absFor(id,w),tot=0,dn=0;
   s.e.forEach(function(x,i){if(x[1]){for(var q=0;q<x[1];q++){tot++;if(L.sets[id+':'+i+':'+q])dn++}}});
+  if(ab)ab.forEach(function(x,i){if(x[1]){for(var q=0;q<x[1];q++){tot++;if(L.sets['ab:'+id+':'+i+':'+q])dn++}}});
   h+='<div class="card"><h2>'+s.n+'</h2><div class="d" style="margin-bottom:10px">'+s.d+' · '+dn+'/'+tot+' séries</div>';
   s.e.forEach(function(x,i){h+=exRow(id,x,i,L)});
+  if(ab){h+='<div class="tg" style="margin-top:14px;font-weight:700;color:#1D1A16;text-transform:uppercase;letter-spacing:.8px;font-size:11px">Abdos · en fin de séance</div>';ab.forEach(function(x,i){h+=exRow(id,x,i,L,'ab:'+id)})}
   h+='</div>';
  }else{
   h+='<div class="card"><h2>'+ID[id]+'</h2>'+otherText(id,w)+'</div>';
