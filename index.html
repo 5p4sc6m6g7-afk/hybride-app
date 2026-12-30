@@ -234,7 +234,7 @@ function runCard(L){
  +'<input type="number" inputmode="decimal" placeholder="km" data-a="runkm" value="'+(r.km||'')+'">'
  +'<input type="number" inputmode="decimal" placeholder="min/km" data-a="runpace" value="'+(r.pace||'')+'">'
  +'<input type="number" inputmode="numeric" placeholder="ressenti /10" data-a="runrpe" value="'+(r.rpe||'')+'">'
- +'</div><div class="d" style="margin-top:8px">Durée en minutes, distance, allure en min/km (si tu ne la connais pas, laisse vide : elle se calcule avec les minutes et les km), ressenti de 1 à 10.</div></div>';
+ +'</div><div class="d" style="margin-top:8px">Si tu as couru aujourd’hui, seul ou en plus d’une séance : durée en minutes, distance, allure en min/km (laisse vide si inconnue, elle se calcule), ressenti de 1 à 10.</div></div>';
 }
 function footCard(L){
  var m=monday(new Date()).getTime(),on=S.foot[m];
@@ -271,7 +271,6 @@ function vToday(){
   h+='</div>';
  }else{
   h+='<div class="card"><h2>'+ID[id]+'</h2>'+otherText(id,w)+'</div>';
-  
   if(id==='joker')h+=footCard(L);
  }
  if(id!=='rest')h+='<button class="btn'+(L.valid?' acc':'')+'" data-a="valid">'+(L.valid?'Séance validée ✓':'Valider la séance (règle des 15 min)')+'</button>';
@@ -289,6 +288,7 @@ function vToday(){
  h+='<input class="slider" type="range" min="0" max="10" step="1" value="'+(L.knee<0?0:L.knee)+'" data-a="knee">';
  h+='<div class="chk" data-a="flag">'+box(L.flag)+'Blocage ou gonflement</div>';
  h+='<textarea rows="2" placeholder="Ressenti, sommeil…" data-a="note">'+(L.note||'')+'</textarea></div>';
+ h+='<div class="card"><h2>Sommeil</h2><div class="tri"><input type="number" inputmode="decimal" step="0.5" placeholder="heures" data-a="sleeph" value="'+(L.sleeph||'')+'"><input type="number" inputmode="numeric" placeholder="qualité /10" data-a="sleepq" value="'+(L.sleepq>=0?L.sleepq:'')+'"></div><div class="d" style="margin-top:8px">Heures de nuit et qualité au réveil. Cible : 7 h minimum, le coach surveille la moyenne sur 7 jours.</div></div>';
  h+='<div class="card"><h2>Mobilité du soir · 10 min</h2>'+routine(MOB,'mob',L)+'</div>';
  return h;
 }
@@ -314,6 +314,7 @@ function dayDetail(k){
  }
  if(L.run&&L.run.min)h+='<div class="row"><div>Course</div><div class="me">'+L.run.min+' min'+(L.run.km?' · '+L.run.km+' km':'')+(L.run.pace?' · '+L.run.pace+' min/km':'')+'</div></div>';
  if(L.goals)h+='<div class="row"><div>Buts marqués</div><div class="me">'+L.goals+'</div></div>';
+ if(L.sleeph)h+='<div class="row"><div>Sommeil</div><div class="me">'+L.sleeph+' h'+(L.sleepq>=0?' · qualité '+L.sleepq+'/10':'')+'</div></div>';
  if(L.knee>=0)h+='<div class="row"><div>Genou</div><div class="me">'+L.knee+'/10'+(L.flag?' · blocage':'')+'</div></div>';
  if(L.note)h+='<div class="d" style="margin-top:8px">« '+L.note+' »</div>';
  h+='<div style="margin-top:10px">'+(L.valid?'<span class="pill ok">Séance validée</span>':'<span class="pill">Non validée</span>')+'</div>';
@@ -392,6 +393,9 @@ function checks(){
  if(!any)out.push({t:'Charges',s:'warn',m:'Note tes kg à côté des exercices clés : sans ça, aucune progression n’est mesurable.',r:'progression linéaire'});
  var pd=last7.filter(function(k){var L=S.log[k];return L&&L.food&&L.food.p1&&L.food.p2&&L.food.p3&&L.food.p4}).length;
  out.push({t:'Protéines · 4 prises',s:pd>=5?'ok':pd>=3?'warn':'ko',m:pd+'/7 jours à 4 prises. Cible : 150 g par jour, soit 2,1 g par kg.',r:'Morton 2018'});
+ var sh7=last7.map(function(k){var v=S.log[k].sleeph;return v?+v:null}).filter(function(v){return v!==null});
+ var sh=sh7.length?(sh7.reduce(function(a,b){return a+b},0)/sh7.length):null;
+ out.push({t:'Sommeil · 7 jours',s:sh===null?'warn':sh>=7?'ok':sh>=6.5?'warn':'ko',m:sh===null?'Aucune nuit notée cette semaine. Note tes heures : c’est le levier n°1 de performance.':sh.toFixed(1)+' h de moyenne sur '+sh7.length+' nuit(s). Cible : 7 h minimum, la performance se construit la nuit.',r:'règle du programme'});
  var lastBas=null,lastLong=null;
  Object.keys(S.log).sort().forEach(function(k){var L=S.log[k];if(!L.valid)return;var g=parseK(k).getDay();if(g===4)lastBas=k;if(g===6)lastLong=k});
  if(lastBas&&lastLong){var diff=Math.round(Math.abs(parseK(lastLong)-parseK(lastBas))/864e5);
@@ -463,11 +467,13 @@ function vProg(){
  if(wkeys.length>=2)h+='<div class="card"><h2>Poids de corps</h2>'+spark(wkeys.map(function(x){return +S.w[x]}),wkeys.map(function(x){var d3=new Date(x);return d3.getDate()+'/'+(d3.getMonth()+1)}))+'<div class="d" style="margin-top:6px">Fourchette cible : 71,5 à 73,5 kg jusqu’au 20 mars.</div></div>';
  var kk=Object.keys(S.log).filter(function(k){return S.log[k].knee>=0}).sort().slice(-14);
  if(kk.length>=2)h+='<div class="card"><h2>Genou · 14 dernières notes</h2>'+spark(kk.map(function(k){return S.log[k].knee}),kk.map(function(k){var a=k.split('-');return a[2]+'/'+a[1]}))+'</div>';
+ var slp=Object.keys(S.log).filter(function(k){return S.log[k].sleeph}).sort().slice(-14);
+ if(slp.length>=2)h+='<div class="card"><h2>Sommeil · 14 dernières nuits</h2>'+spark(slp.map(function(k){return +S.log[k].sleeph}),slp.map(function(k){var a=k.split('-');return a[2]+'/'+a[1]}))+'<div class="d" style="margin-top:6px">Plus c’est haut, mieux c’est. Cible : 7 h minimum, moyenne visible dans l’onglet Coach.</div></div>';
  var streak=0;for(var q=1;q<=13;q++){var st=weekStats(q);if(st.sess>=4)streak++;else break}
  if(streak)h+='<div class="card"><h2>Série</h2><div class="big">'+streak+'</div><div class="d">semaine(s) d’affilée à 4 séances ou plus</div></div>';
  h+='<div class="card"><h2>Poids de la semaine</h2><input type="number" inputmode="decimal" step="0.1" placeholder="kg" data-a="w" value="'+(S.w[w]||'')+'"><div class="d" style="margin-top:8px">Une fois par semaine, à jeun. Deux baisses de suite : +150 kcal.</div></div>';
  var hist=keys.sort().reverse().slice(0,14);
- h+='<div class="card"><h2>Historique · 14 jours</h2>'+(hist.length?hist.map(function(k){var L=S.log[k],n=Object.keys(L.sets||{}).length;return '<div class="row"><div>'+k.split('-').reverse().join('/')+'<div class="d">'+n+' série(s)'+(L.valid?' · validée':'')+(L.run&&L.run.min?' · '+L.run.min+' min course':'')+(L.goals?' · '+L.goals+' but(s)':'')+'</div></div><div class="me">'+(L.knee>=0?L.knee+'/10':'—')+'</div></div>'}).join(''):'<div class="d">Rien encore.</div>')+'</div>';
+ h+='<div class="card"><h2>Historique · 14 jours</h2>'+(hist.length?hist.map(function(k){var L=S.log[k],n=Object.keys(L.sets||{}).length;return '<div class="row"><div>'+k.split('-').reverse().join('/')+'<div class="d">'+n+' série(s)'+(L.valid?' · validée':'')+(L.run&&L.run.min?' · '+L.run.min+' min course':'')+(L.goals?' · '+L.goals+' but(s)':'')+(L.sleeph?' · '+L.sleeph+' h sommeil':'')+'</div></div><div class="me">'+(L.knee>=0?L.knee+'/10':'—')+'</div></div>'}).join(''):'<div class="d">Rien encore.</div>')+'</div>';
  var bk=null;try{bk=JSON.parse(localStorage.getItem('bk')||'null')}catch(e4){}
  var bkstat=bk?('Dernier envoi cloud : il y a '+Math.max(1,Math.round((Date.now()-bk.t)/60000))+' min'):'Aucun envoi cloud encore : il partira 4 s après ta prochaine action, si tu as du réseau.';
  h+='<div class="card"><h2>Sauvegarde</h2><div class="d" style="margin-bottom:8px">Chaque changement est envoyé automatiquement sur le serveur Netlify (gratuit), avec un snapshot par jour. Téléphone perdu ou changé : « Restaurer depuis le cloud » remet tout.</div><div class="d" style="margin-bottom:8px"><b>'+bkstat+'</b></div><button class="btn acc" data-a="cloud">Restaurer depuis le cloud</button><div class="d" style="margin:12px 0 8px">Ceinture de sécurité manuelle : copie le texte du haut dans une note, ou colle une sauvegarde en bas.</div><textarea id="ex" readonly rows="6" style="font-size:11px">'+JSON.stringify(S)+'</textarea><textarea id="imp" rows="3" placeholder="Coller une sauvegarde ici, puis Restaurer…" style="margin-top:8px"></textarea><button class="btn" data-a="restore">Restaurer depuis le texte collé</button></div>';
@@ -516,6 +522,8 @@ var hdl=function(e){
  else if(a==='kg'){D(k).w[t.getAttribute('data-id')]=t.value;save()}
  else if(a==='w'){S.w[monday(new Date()).getTime()]=t.value;save()}
  else if(a==='goals'){D(k).goals=t.value;save()}
+ else if(a==='sleeph'){D(k).sleeph=t.value;save()}
+ else if(a==='sleepq'){D(k).sleepq=t.value;save()}
  else if(a==='override'){var L3=D(k);if(t.value){L3.override=t.value}else{delete L3.override}save();render();return}
  else if(a==='runmin'||a==='runkm'||a==='runrpe'||a==='runpace'){var L2=D(k);if(!L2.run)L2.run={};L2.run[a.slice(3)]=t.value;save()}
 };
