@@ -176,7 +176,9 @@ function effId(d){var k=kOf(d);var L=S.log[k];return (L&&L.override)||DAY[dow(d)
 var S={};
 try{S=JSON.parse(localStorage.getItem('hybride')||'{}')}catch(e){S={}}
 if(!S.log)S.log={};if(!S.foot)S.foot={};if(!S.w)S.w={};if(!S.tab)S.tab='today';
-function save(){localStorage.setItem('hybride',JSON.stringify(S))}
+var BKT=null;
+function backup(){clearTimeout(BKT);BKT=setTimeout(function(){try{fetch('/.netlify/functions/backup',{method:'POST',headers:{'x-hyb':'hybride-2027'},body:localStorage.getItem('hybride')||'{}'}).then(function(r){if(r.ok){try{localStorage.setItem('bk','{"t":'+Date.now()+'}')}catch(e2){}}}).catch(function(){})}catch(e3){}},4000)}
+function save(){localStorage.setItem('hybride',JSON.stringify(S));backup()}
 function G(k){return S.log[k]||{sets:{},w:{},food:{},supp:{},knee:-1,flag:false,valid:false,note:'',wake:{},mob:{},run:{},goals:0}}
 function D(k){if(!S.log[k])S.log[k]={sets:{},w:{},food:{},supp:{},knee:-1,flag:false,valid:false,note:'',wake:{},mob:{},run:{},goals:0};return S.log[k]}
 function done(k,id,L){
@@ -415,7 +417,9 @@ function vProg(){
  h+='<div class="card"><h2>Poids de la semaine</h2><input type="number" inputmode="decimal" step="0.1" placeholder="kg" data-a="w" value="'+(S.w[w]||'')+'"><div class="d" style="margin-top:8px">Une fois par semaine, à jeun. Deux baisses de suite : +150 kcal.</div></div>';
  var hist=keys.sort().reverse().slice(0,14);
  h+='<div class="card"><h2>Historique · 14 jours</h2>'+(hist.length?hist.map(function(k){var L=S.log[k],n=Object.keys(L.sets||{}).length;return '<div class="row"><div>'+k.split('-').reverse().join('/')+'<div class="d">'+n+' série(s)'+(L.valid?' · validée':'')+(L.run&&L.run.min?' · '+L.run.min+' min course':'')+(L.goals?' · '+L.goals+' but(s)':'')+'</div></div><div class="me">'+(L.knee>=0?L.knee+'/10':'—')+'</div></div>'}).join(''):'<div class="d">Rien encore.</div>')+'</div>';
- h+='<div class="card"><h2>Sauvegarde</h2><div class="d" style="margin-bottom:8px">Copie le texte du haut dans une note chaque dimanche : c’est ta seule protection. Pour restaurer, colle-le en bas et appuie.</div><textarea id="ex" readonly rows="6" style="font-size:11px">'+JSON.stringify(S)+'</textarea><textarea id="imp" rows="3" placeholder="Coller une sauvegarde ici, puis Restaurer…" style="margin-top:8px"></textarea><button class="btn" data-a="restore">Restaurer depuis le texte collé</button></div>';
+ var bk=null;try{bk=JSON.parse(localStorage.getItem('bk')||'null')}catch(e4){}
+ var bkstat=bk?('Dernier envoi cloud : il y a '+Math.max(1,Math.round((Date.now()-bk.t)/60000))+' min'):'Aucun envoi cloud encore : il partira 4 s après ta prochaine action, si tu as du réseau.';
+ h+='<div class="card"><h2>Sauvegarde</h2><div class="d" style="margin-bottom:8px">Chaque changement est envoyé automatiquement sur le serveur Netlify (gratuit), avec un snapshot par jour. Téléphone perdu ou changé : « Restaurer depuis le cloud » remet tout.</div><div class="d" style="margin-bottom:8px"><b>'+bkstat+'</b></div><button class="btn acc" data-a="cloud">Restaurer depuis le cloud</button><div class="d" style="margin:12px 0 8px">Ceinture de sécurité manuelle : copie le texte du haut dans une note, ou colle une sauvegarde en bas.</div><textarea id="ex" readonly rows="6" style="font-size:11px">'+JSON.stringify(S)+'</textarea><textarea id="imp" rows="3" placeholder="Coller une sauvegarde ici, puis Restaurer…" style="margin-top:8px"></textarea><button class="btn" data-a="restore">Restaurer depuis le texte collé</button></div>';
  return h;
 }
 function nav(){
@@ -445,6 +449,7 @@ document.addEventListener('click',function(e){
  else if(a==='valid')L.valid=!L.valid;
  else if(a==='flag')L.flag=!L.flag;
  else if(a==='foot'){var m=monday(d).getTime();S.foot[m]=!S.foot[m]}
+ else if(a==='cloud'){fetch('/.netlify/functions/backup',{headers:{'x-hyb':'hybride-2027'}}).then(function(r){return r.text()}).then(function(t2){try{var o=JSON.parse(t2);if(o&&o.log){S=o;save();render();alert('Sauvegarde cloud restaurée ✓')}else{alert('Aucune sauvegarde cloud pour l’instant.')}}catch(e5){alert('Sauvegarde cloud illisible.')}}).catch(function(){alert('Cloud injoignable : vérifie la connexion.')});return}
  else if(a==='restore'){var v2=document.getElementById('imp')?document.getElementById('imp').value:'';try{var o=JSON.parse(v2);if(o&&o.log){S=o;save();render();return}}catch(e2){}alert('Sauvegarde illisible : vérifie le texte collé.');return}
  else return;
  save();render();
