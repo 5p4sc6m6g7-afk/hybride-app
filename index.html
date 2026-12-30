@@ -69,6 +69,15 @@ th{color:var(--dim);font-weight:600;font-size:11px;text-transform:uppercase;lett
 .routine .nm{font-size:14px}
 .tri{display:flex;gap:6px;margin-top:4px}
 .tri input{flex:1;min-width:0;padding:11px 6px;font-size:14px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .hd{text-align:center;font-size:10px;color:var(--dim);font-weight:700;padding:4px 0}
+.cell{height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--soft);border:1.5px solid transparent;font-size:13px;font-weight:600;color:var(--ink);padding:0}
+.cell.void{background:transparent}
+.cell.done{background:#F9E0D2;color:#B9430A}
+.cell.miss{background:#FCE3E0;color:#D9483B}
+.cell.rest{background:transparent;color:#B9B2A7}
+.cell.today{border-color:var(--acc)}
+.cell.sel{box-shadow:0 0 0 2px var(--acc)}
 </style>
 </head>
 <body>
@@ -282,24 +291,65 @@ function vToday(){
  h+='<div class="card"><h2>Mobilité du soir · 10 min</h2>'+routine(MOB,'mob',L)+'</div>';
  return h;
 }
-function vWeek(){
- var d=new Date(),m=monday(d),w=weekNo(d),h='',rows='',got=0;
- var names=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
- for(var i=0;i<7;i++){
-  var dd=new Date(m);dd.setDate(m.getDate()+i);
-  var k=kOf(dd),id=DAY[dow(dd)],L=G(k),st='',eid=(L&&L.override)||id;
-  if(eid==='joker')st='<span class="pill jok">Joker</span>';
-  else if(eid==='rest')st='<span class="pill">Repos</span>';
-  else if(done(k,eid,L))st='<span class="pill ok">Fait</span>';
-  else if(dd<new Date(d.getFullYear(),d.getMonth(),d.getDate()))st='<span class="pill">Manqué</span>';
-  else st='<span class="pill">À faire</span>';
-  if(eid!=='joker'&&eid!=='rest'&&done(k,eid,L))got++;
-  var lm=LONG[Math.min(Math.max(weekNo(dd),1),13)-1];
-  rows+='<div class="row"><div>'+names[i]+(eid==='long'?' · '+(lm?lm+' min':'LA COURSE'):'')+'<div class="d">'+ID[eid]+(L.override?' · modifié':'')+'</div></div>'+st+'</div>';
+function dayDetail(k){
+ var L=S.log[k];
+ var d=parseK(k),id=DAY[dow(d)];
+ var eid=(L&&L.override)||id;
+ var dn=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'][d.getDay()];
+ var mn=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+ var h='<div class="card"><h2>'+dn+' '+d.getDate()+' '+mn[d.getMonth()]+' · '+ID[eid]+'</h2>';
+ if(!L){h+='<div class="d">Rien de noté ce jour-là.</div></div>';return h}
+ if(SESS[eid]){
+  SESS[eid].e.forEach(function(x,i){
+   if(!x[1])return;
+   var n=0;for(var q=0;q<x[1];q++){if(L.sets[eid+':'+i+':'+q])n++}
+   h+='<div class="row"><div>'+x[0]+(L.w&&L.w[eid+':'+i]?'<div class="d">'+L.w[eid+':'+i]+' kg</div>':'')+'</div><div class="me">'+n+'/'+x[1]+'</div></div>';
+  });
+  var ab=absFor(eid,weekNo(d));
+  if(ab)ab.forEach(function(x,i){
+   var n=0;for(var q=0;q<x[1];q++){if(L.sets['ab:'+eid+':'+i+':'+q])n++}
+   h+='<div class="row"><div>'+x[0]+'</div><div class="me">'+n+'/'+x[1]+'</div></div>';
+  });
  }
- h+='<div class="card"><h2>Semaine '+(w>0?w:'—')+' / 13</h2><div class="big">'+got+'/5</div><div class="d" style="margin-bottom:8px">séances garanties, plus le joker du mardi</div>'+rows+'</div>';
- var gt=0;Object.keys(S.log).forEach(function(k2){var g=S.log[k2].goals;if(g)gt+=+g});
- h+='<div class="card"><h2>Le foot</h2><div class="chk" data-a="foot">'+box(S.foot[m.getTime()])+'J’ai foot ce mardi soir</div><div class="d" style="margin-top:8px">Si tu joues : le mercredi devient de la course facile, et le foot remplace la qualité de la semaine. Il ne remplace jamais la salle du jeudi.</div>'+(gt?'<div class="d" style="margin-top:6px">Buts depuis le début : <b>'+gt+'</b></div>':'')+'</div>';
+ if(L.run&&L.run.min)h+='<div class="row"><div>Course</div><div class="me">'+L.run.min+' min'+(L.run.km?' · '+L.run.km+' km':'')+(L.run.pace?' · '+L.run.pace+' min/km':'')+'</div></div>';
+ if(L.goals)h+='<div class="row"><div>Buts marqués</div><div class="me">'+L.goals+'</div></div>';
+ if(L.knee>=0)h+='<div class="row"><div>Genou</div><div class="me">'+L.knee+'/10'+(L.flag?' · blocage':'')+'</div></div>';
+ if(L.note)h+='<div class="d" style="margin-top:8px">« '+L.note+' »</div>';
+ h+='<div style="margin-top:10px">'+(L.valid?'<span class="pill ok">Séance validée</span>':'<span class="pill">Non validée</span>')+'</div>';
+ h+='</div>';
+ return h;
+}
+function vCal(){
+ var now=new Date();
+ if(S.calY==null){S.calY=now.getFullYear();S.calM=now.getMonth()}
+ var y=S.calY,mo=S.calM;
+ var mnames=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+ var w=weekNo(now),h='';
+ var m0=monday(now),got=0;
+ for(var i=0;i<7;i++){var dd=new Date(m0);dd.setDate(m0.getDate()+i);var k2=kOf(dd),id2=DAY[dow(dd)],L2=G(k2),e2=(L2&&L2.override)||id2;if(e2!=='joker'&&e2!=='rest'&&done(k2,e2,L2))got++}
+ h+='<div class="card"><h2>Semaine '+(w>0?w:'—')+' / 13</h2><div class="big">'+got+'/5</div><div class="d">séances garanties, plus le joker du mardi</div></div>';
+ h+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><button class="btn" style="width:auto;padding:8px 16px;margin:0" data-a="calnav" data-v="-1">‹</button><b style="font-size:15px;text-transform:capitalize">'+mnames[mo]+' '+y+'</b><button class="btn" style="width:auto;padding:8px 16px;margin:0" data-a="calnav" data-v="1">›</button></div><div class="cal">';
+ ['L','M','M','J','V','S','D'].forEach(function(x){h+='<div class="hd">'+x+'</div>'});
+ var first=new Date(y,mo,1);
+ var lead=(first.getDay()+6)%7;
+ var dim=new Date(y,mo+1,0).getDate();
+ for(var b=0;b<lead;b++)h+='<div class="cell void"></div>';
+ for(var dnum=1;dnum<=dim;dnum++){
+  var d=new Date(y,mo,dnum),k=kOf(d),id=DAY[dow(d)],L=G(k),eid=(L&&L.override)||id;
+  var cls='cell';
+  var isPast=d<new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  var isToday=k===kOf(now);
+  if(done(k,eid,L))cls+=' done';
+  else if(eid==='rest'||eid==='joker')cls+=' rest';
+  else if(isPast)cls+=' miss';
+  if(isToday)cls+=' today';
+  if(S.calSel===k)cls+=' sel';
+  h+='<button class="'+cls+'" data-a="cald" data-v="'+k+'">'+dnum+'</button>';
+ }
+ h+='</div><div class="d" style="margin-top:10px">Orange : fait · rouge : manqué · gris : repos ou joker · contour orange : aujourd’hui. Touche un jour pour le détail.</div></div>';
+ if(S.calSel)h+=dayDetail(S.calSel);
+ var gt=0;Object.keys(S.log).forEach(function(k3){var g=S.log[k3].goals;if(g)gt+=+g});
+ h+='<div class="card"><h2>Le foot</h2><div class="chk" data-a="foot">'+box(S.foot[m0.getTime()])+'J’ai foot ce mardi soir</div><div class="d" style="margin-top:8px">Si tu joues : le mercredi devient de la course facile, et le foot remplace la qualité de la semaine. Il ne remplace jamais la salle du jeudi.</div>'+(gt?'<div class="d" style="margin-top:6px">Buts depuis le début : <b>'+gt+'</b></div>':'')+'</div>';
  return h;
 }
 function vCourse(){
@@ -423,7 +473,7 @@ function vProg(){
  return h;
 }
 function nav(){
- var t=[['today','●','Jour'],['week','▦','Semaine'],['course','▲','Course'],['coach','◎','Coach'],['prog','◔','Perf']];
+ var t=[['today','●','Jour'],['week','▦','Calendrier'],['course','▲','Course'],['coach','◎','Coach'],['prog','◔','Perf']];
  document.getElementById('nav').innerHTML=t.map(function(x){return '<button class="'+(S.tab===x[0]?'on':'')+'" data-a="tab" data-v="'+x[0]+'"><div>'+x[1]+'</div>'+x[2]+'</button>'}).join('');
 }
 function render(){
@@ -433,7 +483,7 @@ function render(){
  document.getElementById('jr').textContent='J-'+jr;
  document.getElementById('pb').style.width=(w>0?Math.min(100,Math.round(w/13*100)):0)+'%';
  document.getElementById('hd').textContent=(w>0&&w<=13?'semaine '+w+'/13':'avant le départ')+' · '+['','lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'][dow(d)]+' '+d.getDate()+' '+mn[d.getMonth()];
- document.getElementById('app').innerHTML=S.tab==='week'?vWeek():S.tab==='course'?vCourse():S.tab==='coach'?vCoach():S.tab==='prog'?vProg():vToday();
+ document.getElementById('app').innerHTML=S.tab==='week'?vCal():S.tab==='course'?vCourse():S.tab==='coach'?vCoach():S.tab==='prog'?vProg():vToday();
  nav();
 }
 document.addEventListener('click',function(e){
@@ -449,6 +499,8 @@ document.addEventListener('click',function(e){
  else if(a==='valid')L.valid=!L.valid;
  else if(a==='flag')L.flag=!L.flag;
  else if(a==='foot'){var m=monday(d).getTime();S.foot[m]=!S.foot[m]}
+ else if(a==='cald'){S.calSel=t.getAttribute('data-v')}
+ else if(a==='calnav'){var nm=new Date(S.calY,S.calM+(+t.getAttribute('data-v')),1);S.calY=nm.getFullYear();S.calM=nm.getMonth()}
  else if(a==='cloud'){fetch('/.netlify/functions/backup',{headers:{'x-hyb':'hybride-2027'}}).then(function(r){return r.text()}).then(function(t2){try{var o=JSON.parse(t2);if(o&&o.log){S=o;save();render();alert('Sauvegarde cloud restaurée ✓')}else{alert('Aucune sauvegarde cloud pour l’instant.')}}catch(e5){alert('Sauvegarde cloud illisible.')}}).catch(function(){alert('Cloud injoignable : vérifie la connexion.')});return}
  else if(a==='restore'){var v2=document.getElementById('imp')?document.getElementById('imp').value:'';try{var o=JSON.parse(v2);if(o&&o.log){S=o;save();render();return}}catch(e2){}alert('Sauvegarde illisible : vérifie le texte collé.');return}
  else return;
