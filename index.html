@@ -229,7 +229,7 @@ function routine(lst,store,L){
 }
 function runCard(L){
  var r=L.run||{};
- return '<div class="card"><h2>Ce que j’ai couru</h2><div class="tri">'
+ return '<div class="card"><h2>Course du jour</h2><div class="tri">'
  +'<input type="number" inputmode="numeric" placeholder="min" data-a="runmin" value="'+(r.min||'')+'">'
  +'<input type="number" inputmode="decimal" placeholder="km" data-a="runkm" value="'+(r.km||'')+'">'
  +'<input type="number" inputmode="decimal" placeholder="min/km" data-a="runpace" value="'+(r.pace||'')+'">'
@@ -260,6 +260,7 @@ function vToday(){
  if(w<1)h+='<div class="card"><h2>Avant le départ</h2><div class="d">Le plan démarre le lundi 21 décembre. D’ici là : 30 min de marche rapide, la routine du matin, et une séance de salle pour calibrer le squat et le couché.</div></div>';
  h+='<div class="card"><h2>Réveil musculaire · 6 min</h2>'+routine(WAKE,'wake',L)+'</div>';
  h+='<div class="card"><h2>Séance du jour</h2><div class="d" style="margin-bottom:8px">Programme : '+ID[plan]+'. Si tu dois échanger, choisis ici : l’assiette, le timer et le coach suivent.</div><select data-a="override"><option value="">Suivre le programme · '+ID[plan]+'</option>'+['h1','bas','h2','run','long','joker','rest'].map(function(x){return '<option value="'+x+'"'+(L.override===x?' selected':'')+'>'+ID[x]+'</option>'}).join('')+'</select></div>';
+ if(id!=='rest')h+=runCard(L);
  if(SESS[id]){
   var s=SESS[id],ab=absFor(id,w),tot=0,dn=0;
   s.e.forEach(function(x,i){if(x[1]){for(var q=0;q<x[1];q++){tot++;if(L.sets[id+':'+i+':'+q])dn++}}});
@@ -270,7 +271,7 @@ function vToday(){
   h+='</div>';
  }else{
   h+='<div class="card"><h2>'+ID[id]+'</h2>'+otherText(id,w)+'</div>';
-  if(id==='run'||id==='long'||id==='joker')h+=runCard(L);
+  
   if(id==='joker')h+=footCard(L);
  }
  if(id!=='rest')h+='<button class="btn'+(L.valid?' acc':'')+'" data-a="valid">'+(L.valid?'Séance validée ✓':'Valider la séance (règle des 15 min)')+'</button>';
@@ -339,7 +340,7 @@ function vCal(){
   var cls='cell';
   var isPast=d<new Date(now.getFullYear(),now.getMonth(),now.getDate());
   var isToday=k===kOf(now);
-  if(done(k,eid,L)||(eid==='joker'&&L.goals))cls+=' done';
+  if(done(k,eid,L)||(eid==='joker'&&L.goals)||(L.run&&L.run.min))cls+=' done';
   else if(eid==='rest'||eid==='joker')cls+=' rest';
   else if(isPast)cls+=' miss';
   if(isToday)cls+=' today';
