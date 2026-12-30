@@ -4,67 +4,74 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Hybride">
-<meta name="theme-color" content="#0d1117">
+<meta name="theme-color" content="#F5F2EC">
 <title>Hybride 18 km</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.svg">
 <style>
-:root{--bg:#0d1117;--card:#161b22;--line:#232b36;--txt:#e6edf3;--dim:#8b949e;--acc:#3fb950;--warn:#d29922;--red:#f85149}
+:root{--bg:#F5F2EC;--card:#FFFFFF;--ink:#1D1A16;--dim:#8A837B;--acc:#E8590C;--ok:#2F9E44;--warn:#B8860B;--red:#D9483B;--soft:#EFEAE1}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 -apple-system,system-ui,sans-serif;padding-bottom:96px}
-header{padding:14px 16px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
-h1{font-size:16px;margin:0;font-weight:600}
-.sub{font-size:12px;color:var(--dim);margin-top:3px}
-main{padding:14px 14px 0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.9px;color:var(--dim);margin:0 0 10px;font-weight:600}
-.ex{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);align-items:center}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,'Segoe UI',sans-serif;padding-bottom:104px}
+header{padding:20px 18px 14px;position:sticky;top:0;background:rgba(245,242,236,.93);backdrop-filter:blur(8px);border-bottom:1px solid #E9E4DB;z-index:5}
+h1{font-family:ui-serif,Georgia,'Times New Roman',serif;font-size:24px;margin:0;font-weight:700;letter-spacing:-.4px;display:flex;align-items:baseline;gap:10px}
+.jr{font-family:-apple-system,system-ui,sans-serif;font-size:12px;font-weight:700;background:var(--acc);color:#fff;padding:3px 10px;border-radius:999px;letter-spacing:.5px}
+.sub{font-size:12px;color:var(--dim);margin-top:5px}
+.pbar{height:3px;background:#E9E4DB;border-radius:99px;margin-top:12px;overflow:hidden}
+.pbar div{height:100%;background:var(--acc);border-radius:99px}
+main{padding:16px 16px 0;max-width:560px;margin:0 auto}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(29,26,22,.04),0 6px 18px rgba(29,26,22,.06)}
+.card h2{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim);margin:0 0 12px;font-weight:700}
+.tile{display:inline-flex;width:52px;height:52px;border-radius:14px;background:var(--soft);align-items:center;justify-content:center;flex:0 0 auto}
+.eximg{width:44px;height:44px}
+.ex{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #F0EBE2;align-items:center}
 .ex:first-of-type{border-top:0}
-.eximg{width:46px;height:46px;flex:0 0 auto}
-.nm{font-size:15px}
+.nm{font-size:15px;font-weight:600}
 .tg{font-size:12px;color:var(--dim);margin-top:2px}
-.sets{display:flex;gap:6px;flex:0 0 auto;flex-wrap:wrap;max-width:120px;justify-content:flex-end}
-.set{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:#0d1117;color:var(--dim);font-size:13px}
-.set.on{background:var(--acc);border-color:var(--acc);color:#06210f;font-weight:700}
-.kg{width:58px;padding:8px 4px;font-size:13px;text-align:center;margin:0}
-.chk{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.sets{display:flex;gap:7px;flex:0 0 auto;flex-wrap:wrap;max-width:126px;justify-content:flex-end}
+.set{width:36px;height:36px;border-radius:50%;border:1.5px solid #DDD6CB;background:transparent;color:#B9B2A7;font-size:13px;font-weight:600}
+.set.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.kg{width:58px;padding:8px 4px;font-size:13px;text-align:center;margin:0;border-radius:10px;border:1.5px solid #DDD6CB;background:#FCFAF7;color:var(--ink)}
+.chk{display:flex;align-items:center;gap:11px;padding:10px 0;border-top:1px solid #F0EBE2;font-size:15px}
 .chk:first-of-type{border-top:0}
-.box{width:24px;height:24px;border-radius:7px;border:1px solid var(--line);flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:14px}
-.box.on{background:var(--acc);border-color:var(--acc);color:#06210f}
-.big{font-size:28px;font-weight:700}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.box{width:25px;height:25px;border-radius:8px;border:1.5px solid #DDD6CB;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:13px;background:#FCFAF7}
+.box.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.big{font-family:ui-serif,Georgia,serif;font-size:30px;font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #F0EBE2;font-size:15px}
 .row:first-of-type{border-top:0}
-.d{font-size:12px;color:var(--dim)}
-.pill{font-size:11px;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
-.pill.ok{background:rgba(63,185,80,.15);color:var(--acc);border-color:transparent}
-.pill.jok{background:rgba(210,153,34,.16);color:var(--warn);border-color:transparent}
-.pill.ko{background:rgba(248,81,73,.16);color:var(--red);border-color:transparent}
-nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav button{background:none;border:0;color:var(--dim);padding:11px 0 13px;font-size:10px}
+.d{font-size:12px;color:var(--dim);line-height:1.5}
+.pill{font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--dim);white-space:nowrap}
+.pill.ok{background:#E6F4EA;color:#2F9E44}
+.pill.jok{background:#FCF3DD;color:#B8860B}
+.pill.ko{background:#FCE3E0;color:#D9483B}
+nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-top:1px solid #E9E4DB;padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border:0;color:#B9B2A7;padding:10px 0 12px;font-size:10px;font-weight:600}
 nav button.on{color:var(--acc)}
-nav div{font-size:17px;line-height:1.2}
-.btn{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:15px;font-weight:600;margin-bottom:12px}
-.btn.acc{background:var(--acc);color:#06210f;border-color:var(--acc)}
-input,textarea,select{background:#0d1117;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:11px;font-size:15px;width:100%;margin-top:4px}
+nav div{font-size:18px;line-height:1.2}
+.btn{width:100%;padding:15px;border-radius:999px;border:0;background:var(--ink);color:#fff;font-size:15px;font-weight:700;margin-bottom:14px}
+.btn.acc{background:var(--acc)}
+input,textarea,select{background:#FCFAF7;border:1.5px solid #DDD6CB;color:var(--ink);border-radius:12px;padding:12px;font-size:15px;width:100%;margin-top:4px}
 table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{padding:7px 4px;border-top:1px solid var(--line);text-align:left}
-th{color:var(--dim);font-weight:500;font-size:11px;text-transform:uppercase}
+td,th{padding:8px 4px;border-top:1px solid #F0EBE2;text-align:left}
+th{color:var(--dim);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
 .me{color:var(--acc);font-weight:700}
 .slider{width:100%;margin:10px 0 4px}
-#tmr{display:none;position:fixed;bottom:calc(63px + env(safe-area-inset-bottom));left:0;right:0;background:#161b22;border-top:1px solid var(--line);padding:10px 14px;z-index:9;align-items:center;justify-content:space-between;gap:10px}
-#tmr .big{font-size:24px}
-.routine{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+#tmr{display:none;position:fixed;bottom:calc(64px + env(safe-area-inset-bottom));left:0;right:0;background:var(--ink);padding:12px 18px;z-index:9;align-items:center;justify-content:space-between;gap:10px;border-radius:18px 18px 0 0}
+#tmr .big{font-size:26px;color:#fff}
+#tmr .d{color:#C8C2B8}
+#tmr .btn{background:var(--acc);width:auto;padding:10px 18px;margin:0}
+.routine{display:flex;align-items:center;gap:11px;padding:9px 0;border-top:1px solid #F0EBE2;font-size:14px}
 .routine:first-of-type{border-top:0}
-.routine .eximg{width:36px;height:36px}
+.routine .tile{width:42px;height:42px;border-radius:11px}
+.routine .eximg{width:34px;height:34px}
 .routine .nm{font-size:14px}
 .tri{display:flex;gap:8px;margin-top:4px}
 .tri input{flex:1;min-width:0}
 </style>
 </head>
 <body>
-<header><h1>Hybride · 18 km</h1><div class="sub" id="hd"></div></header>
+<header><h1>Hybride <span class="jr" id="jr"></span></h1><div class="sub" id="hd"></div><div class="pbar"><div id="pb"></div></div></header>
 <main id="app"></main>
 <div id="tmr"></div>
 <nav id="nav"></nav>
@@ -142,7 +149,7 @@ var P={
  wall:'<path d="M52 8v48"/><circle cx="30" cy="15" r="5"/><path d="M30 20v14M30 34l-7 12M30 34l15 15M30 23l20 -3"/>',
  cobra:'<path d="M8 54h48"/><circle cx="16" cy="32" r="5"/><path d="M22 37q12 -12 26 6M48 43l8 11"/>'
 };
-function pic(k){return '<svg class="eximg" viewBox="0 0 64 64" fill="none" stroke="#3fb950" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">'+(P[k]||P.run)+'</svg>'}
+function pic(k){return '<span class="tile"><svg class="eximg" viewBox="0 0 64 64" fill="none" stroke="#1D1A16" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">'+(P[k]||P.run)+'</svg></span>'}
 function p2(n){return n<10?'0'+n:''+n}
 function kOf(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
 function parseK(k){var a=k.split('-');return new Date(+a[0],+a[1]-1,+a[2])}
@@ -178,7 +185,7 @@ function stopRest(){clearInterval(TMR.iv);document.getElementById('tmr').style.d
 function histOf(sid){var out=[];Object.keys(S.log).sort().forEach(function(k){var L=S.log[k];if(L.w&&L.w[sid])out.push(L.w[sid])});return out.slice(-4)}
 function exRow(id,x,i,L){
  var sid=id+':'+i;
- if(!x[1])return '<div class="ex">'+pic(x[5])+'<div style="flex:1"><div class="nm" style="color:#8b949e">'+x[0]+'</div><div class="tg">'+x[2]+'</div></div></div>';
+ if(!x[1])return '<div class="ex">'+pic(x[5])+'<div style="flex:1"><div class="nm" style="color:#8A837B">'+x[0]+'</div><div class="tg">'+x[2]+'</div></div></div>';
  var b='';
  for(var q=0;q<x[1];q++){var k2=sid+':'+q;b+='<button class="set'+(L.sets[k2]?' on':'')+'" data-a="set" data-id="'+k2+'" data-r="'+x[4]+'" data-n="'+x[0]+'">'+(q+1)+'</button>'}
  var wgt=x[6]?'<input class="kg" type="number" inputmode="decimal" placeholder="kg" data-a="kg" data-id="'+sid+'" value="'+(L.w[sid]||'')+'">':'';
@@ -337,7 +344,7 @@ function vCoach(){
  var t0=weekStats(0),t1=weekStats(1);
  var h='<div class="card"><h2>Cette semaine</h2><div class="row"><div>Séances</div><div class="me">'+t0.sess+'</div></div><div class="row"><div>Minutes de course</div><div class="me">'+t0.mins+'</div></div><div class="row"><div>Genou moyen</div><div class="me">'+(t0.avg===null?'—':(Math.round(t0.avg*10)/10)+'/10')+'</div></div><div class="d" style="margin-top:6px">Semaine passée : '+t1.sess+' séance(s) · '+t1.mins+' min de course'+(t1.avg===null?'':' · genou '+(Math.round(t1.avg*10)/10))+'</div></div>';
  h+='<div class="card"><h2>Le coach vérifie</h2><div style="display:flex;gap:10px;margin-bottom:10px"><span class="pill ok">'+ok+' ok</span><span class="pill jok">'+wr+' vigilance</span><span class="pill ko">'+ko+' action</span></div>';
- h+=c.map(function(x){return '<div class="row"><div><b>'+x.t+'</b><div class="d" style="margin-top:3px">'+x.m+'</div><div class="d" style="margin-top:3px;color:#5a6b7c">'+x.r+'</div></div><span class="pill '+x.s+'">'+(x.s==='ok'?'OK':x.s==='warn'?'VIGILANCE':'ACTION')+'</span></div>'}).join('');
+ h+=c.map(function(x){return '<div class="row"><div><b>'+x.t+'</b><div class="d" style="margin-top:3px">'+x.m+'</div><div class="d" style="margin-top:3px;color:#B9B2A7">'+x.r+'</div></div><span class="pill '+x.s+'">'+(x.s==='ok'?'OK':x.s==='warn'?'VIGILANCE':'ACTION')+'</span></div>'}).join('');
  h+='</div>';
  h+='<div class="card"><h2>Ce que dit la recherche</h2><div class="d">· L’interférence force-endurance touche surtout le bas du corps, pas le haut (Wilson 2012).<br>· Chez les entraînés, l’endurance atténue les gains de force des jambes (Huiberts 2024) : d’où le plafond squat assumé jusqu’en avril.<br>· La fatigue résiduelle dégrade la séance suivante (Frontiers 2025) : d’où 48 h entre jambes lourdes et sortie longue.<br>· 80 % de la course en facile minimise l’interférence : d’où la polarisation du plan.<br>· La force améliore l’économie de course : garder le squat pendant le bloc trail est un investissement, pas une perte de temps.<br>· Protéines 1,6 à 2,2 g par kg (Morton 2018), créatine 3 à 5 g par jour (Kreider 2017).</div></div>';
  return h;
@@ -349,9 +356,9 @@ function spark(vals,labels){
  var xs=vals.map(function(v,i){return pad+i*(w-2*pad)/(vals.length-1)});
  var ys=vals.map(function(v){return h-pad-(v-mn)/(mx-mn)*(h-2*pad)});
  var pts=xs.map(function(x,i){return x.toFixed(1)+','+ys[i].toFixed(1)}).join(' ');
- var dots=xs.map(function(x,i){return '<circle cx="'+x.toFixed(1)+'" cy="'+ys[i].toFixed(1)+'" r="3" fill="#3fb950"/>'}).join('');
- var txt=xs.map(function(x,i){return '<text x="'+x.toFixed(1)+'" y="'+(h-1)+'" fill="#5a6b7c" font-size="9" text-anchor="middle">'+labels[i]+'</text>'}).join('');
- return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="110"><polyline points="'+pts+'" fill="none" stroke="#3fb950" stroke-width="2"/>'+dots+txt+'</svg>';
+ var dots=xs.map(function(x,i){return '<circle cx="'+x.toFixed(1)+'" cy="'+ys[i].toFixed(1)+'" r="3" fill="#E8590C"/>'}).join('');
+ var txt=xs.map(function(x,i){return '<text x="'+x.toFixed(1)+'" y="'+(h-1)+'" fill="#B9B2A7" font-size="9" text-anchor="middle">'+labels[i]+'</text>'}).join('');
+ return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="110"><polyline points="'+pts+'" fill="none" stroke="#E8590C" stroke-width="2"/>'+dots+txt+'</svg>';
 }
 function vProg(){
  var keys=Object.keys(S.log),cnt=0;
@@ -381,7 +388,9 @@ function render(){
  var d=new Date(),w=weekNo(d);
  var mn=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
  var jr=Math.max(0,Math.round((RACE-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5));
- document.getElementById('hd').textContent='J-'+jr+' · '+(w>0&&w<=13?'semaine '+w+'/13':'avant le départ')+' · '+['','lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'][dow(d)]+' '+d.getDate()+' '+mn[d.getMonth()];
+ document.getElementById('jr').textContent='J-'+jr;
+ document.getElementById('pb').style.width=(w>0?Math.min(100,Math.round(w/13*100)):0)+'%';
+ document.getElementById('hd').textContent=(w>0&&w<=13?'semaine '+w+'/13':'avant le départ')+' · '+['','lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'][dow(d)]+' '+d.getDate()+' '+mn[d.getMonth()];
  document.getElementById('app').innerHTML=S.tab==='week'?vWeek():S.tab==='course'?vCourse():S.tab==='coach'?vCoach():S.tab==='prog'?vProg():vToday();
  nav();
 }
