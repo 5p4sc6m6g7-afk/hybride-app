@@ -47,7 +47,7 @@ nav button.on{color:var(--acc)}
 nav div{font-size:17px;line-height:1.2}
 .btn{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:15px;font-weight:600;margin-bottom:12px}
 .btn.acc{background:var(--acc);color:#06210f;border-color:var(--acc)}
-input,textarea{background:#0d1117;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:11px;font-size:15px;width:100%;margin-top:4px}
+input,textarea,select{background:#0d1117;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:11px;font-size:15px;width:100%;margin-top:4px}
 table{width:100%;border-collapse:collapse;font-size:13px}
 td,th{padding:7px 4px;border-top:1px solid var(--line);text-align:left}
 th{color:var(--dim);font-weight:500;font-size:11px;text-transform:uppercase}
@@ -149,6 +149,7 @@ function parseK(k){var a=k.split('-');return new Date(+a[0],+a[1]-1,+a[2])}
 function monday(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
 function weekNo(d){return Math.round((monday(d)-monday(W1))/6048e5)+1}
 function dow(d){return (d.getDay()+6)%7+1}
+function effId(d){var k=kOf(d);var L=S.log[k];return (L&&L.override)||DAY[dow(d)]}
 var S={};
 try{S=JSON.parse(localStorage.getItem('hybride')||'{}')}catch(e){S={}}
 if(!S.log)S.log={};if(!S.foot)S.foot={};if(!S.w)S.w={};if(!S.tab)S.tab='today';
@@ -160,7 +161,7 @@ function done(k,id,L){
  if(SESS[id]){var t=0,c=0;SESS[id].e.forEach(function(x,i){if(x[1]){for(var j=0;j<x[1];j++){t++;if(L.sets[id+':'+i+':'+j])c++}}});return t>0&&c>=t}
  return false;
 }
-function nutType(d){var j=dow(d);return j===6?'longue':j===7?'normal':'charge'}
+function nutType(d){var id=effId(d);return id==='long'?'longue':id==='rest'?'normal':'charge'}
 function box(on){return '<div class="box'+(on?' on':'')+'">'+(on?'✓':'')+'</div>'}
 /* ---------- audio + timer ---------- */
 var AC=null;
@@ -216,9 +217,10 @@ function otherText(id,w){
  return '<div class="big" style="font-size:20px">'+t+'</div><div class="d" style="margin-top:6px">'+ds+'</div>';
 }
 function vToday(){
- var d=new Date(),k=kOf(d),L=D(k),w=weekNo(d),j=dow(d),id=DAY[j],h='';
+ var d=new Date(),k=kOf(d),L=D(k),w=weekNo(d),j=dow(d),id=effId(d),plan=DAY[j],h='';
  if(w<1)h+='<div class="card"><h2>Avant le départ</h2><div class="d">Le plan démarre le lundi 21 décembre. D’ici là : 30 min de marche rapide, la routine du matin, et une séance de salle pour calibrer le squat et le couché.</div></div>';
  h+='<div class="card"><h2>Réveil musculaire · 6 min</h2>'+routine(WAKE,'wake',L)+'</div>';
+ h+='<div class="card"><h2>Séance du jour</h2><div class="d" style="margin-bottom:8px">Programme : '+ID[plan]+'. Si tu dois échanger, choisis ici : l’assiette, le timer et le coach suivent.</div><select data-a="override"><option value="">Suivre le programme · '+ID[plan]+'</option>'+['h1','bas','h2','run','long','joker','rest'].map(function(x){return '<option value="'+x+'"'+(L.override===x?' selected':'')+'>'+ID[x]+'</option>'}).join('')+'</select></div>';
  if(SESS[id]){
   var s=SESS[id],tot=0,dn=0;
   s.e.forEach(function(x,i){if(x[1]){for(var q=0;q<x[1];q++){tot++;if(L.sets[id+':'+i+':'+q])dn++}}});
@@ -253,15 +255,15 @@ function vWeek(){
  var names=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
  for(var i=0;i<7;i++){
   var dd=new Date(m);dd.setDate(m.getDate()+i);
-  var k=kOf(dd),id=DAY[dow(dd)],L=G(k),st='';
-  if(id==='joker')st='<span class="pill jok">Joker</span>';
-  else if(id==='rest')st='<span class="pill">Repos</span>';
-  else if(done(k,id,L))st='<span class="pill ok">Fait</span>';
+  var k=kOf(dd),id=DAY[dow(dd)],L=G(k),st='',eid=(L&&L.override)||id;
+  if(eid==='joker')st='<span class="pill jok">Joker</span>';
+  else if(eid==='rest')st='<span class="pill">Repos</span>';
+  else if(done(k,eid,L))st='<span class="pill ok">Fait</span>';
   else if(dd<new Date(d.getFullYear(),d.getMonth(),d.getDate()))st='<span class="pill">Manqué</span>';
   else st='<span class="pill">À faire</span>';
-  if(id!=='joker'&&id!=='rest'&&done(k,id,L))got++;
+  if(eid!=='joker'&&eid!=='rest'&&done(k,eid,L))got++;
   var lm=LONG[Math.min(Math.max(weekNo(dd),1),13)-1];
-  rows+='<div class="row"><div>'+names[i]+(id==='long'?' · '+(lm?lm+' min':'LA COURSE'):'')+'<div class="d">'+ID[id]+'</div></div>'+st+'</div>';
+  rows+='<div class="row"><div>'+names[i]+(eid==='long'?' · '+(lm?lm+' min':'LA COURSE'):'')+'<div class="d">'+ID[eid]+(L.override?' · modifié':'')+'</div></div>'+st+'</div>';
  }
  h+='<div class="card"><h2>Semaine '+(w>0?w:'—')+' / 13</h2><div class="big">'+got+'/5</div><div class="d" style="margin-bottom:8px">séances garanties, plus le joker du mardi</div>'+rows+'</div>';
  var gt=0;Object.keys(S.log).forEach(function(k2){var g=S.log[k2].goals;if(g)gt+=+g});
@@ -400,7 +402,7 @@ document.addEventListener('click',function(e){
  else return;
  save();render();
 });
-document.addEventListener('input',function(e){
+var hdl=function(e){
  var t=e.target;if(!t.getAttribute)return;
  var a=t.getAttribute('data-a');if(!a)return;
  var k=kOf(new Date());
@@ -409,8 +411,11 @@ document.addEventListener('input',function(e){
  else if(a==='kg'){D(k).w[t.getAttribute('data-id')]=t.value;save()}
  else if(a==='w'){S.w[monday(new Date()).getTime()]=t.value;save()}
  else if(a==='goals'){D(k).goals=t.value;save()}
+ else if(a==='override'){var L3=D(k);if(t.value){L3.override=t.value}else{delete L3.override}save();render();return}
  else if(a==='runmin'||a==='runkm'||a==='runrpe'){var L2=D(k);if(!L2.run)L2.run={};L2.run[a.slice(3)]=t.value;save()}
-});
+};
+document.addEventListener('input',hdl);
+document.addEventListener('change',hdl);
 render();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(function(){})}
 </script>
